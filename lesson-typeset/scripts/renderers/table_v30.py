@@ -200,8 +200,11 @@ def parse_source(path):
             act_open = False
         elif s.startswith("#### "):
             add(band2_row(s[5:].strip()))
-            add(head_row(ACT_HEAD))
-            act_open = True
+            # 2026-11-30 修：旧版在这里无条件 add(head_row(ACT_HEAD))，若其后
+            # 没有 :::act 数据行，就会留下「只有表头、没有内容」的空表，
+            # 且把教师活动／学生活动／设计意图挤到表外成普通段落。
+            # 表头改由 :::act 分支按需插入（act_open 为假时才插）。
+            act_open = False
         elif s.startswith("### "):
             nxt = next_content(i + 1)
             if nxt.startswith(("#### ", "## ", ":::act", "![", "| ", ":::")):

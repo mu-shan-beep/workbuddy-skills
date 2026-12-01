@@ -64,8 +64,57 @@ BAD_WORDS = ("终稿", "草稿", "预览", "待确认", "自用版", "设计版"
              "优化版", "修复版", "_V", "V2", "V3", "备份", "副本")
 
 
-def parse_stem(src):
-    """从源稿名拆出 (课文标题, 课时段, 内容类型)，并推导成品名。"""
+# ─────────────── 课时段一致性校验（2026-11-30 加，硬门禁） ───────────────
+# 规范 §4.1 / SKILL §3.5 二：课时段仅分课时课文使用；教学设计是整课设计，永不带课时段。
+# 字段名兼容「课时」「课时安排」，值兼容「两课时」「1课时」「2课时，每课时40分钟」。
+_KESHI_CN = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+             "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+_KESHI_FIELD = re.compile(r"\|\s*课时(?:安排)?\s*\|\s*([一二两三四五六七八九十\d]+)\s*课时")
+
+
+def lesson_count(root, title):
+    """读教学设计源稿的课时数；None = 源稿缺失或课时字段无法解析。"""
+    candidates = (os.path.join(root, "源稿", title + "-教学设计-源.md"),
+                  os.path.join(root, title + "-教学设计-源.md"))
+    for p in candidates:
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8") as fh:
+                m = _KESHI_FIELD.search(fh.read())
+            if not m:
+                return None
+            v = m.group(1)
+            return int(v) if v.isdigit() else _KESHI_CN.get(v)
+    return None
+
+
+def keshi_issue(root, title, keshi, typ):
+    """返回 (等级, 说明)，等级 ∈ 通过/告警/缺项/跳过。只读，不阻断。"""
+    if not root:
+        return ("跳过", "未指定课题根目录")
+    n = lesson_count(root, title)
+    if n is None:
+        return ("缺项", "未找到教学设计源稿或课时字段无法解析")
+    if typ == "教学设计":
+        if keshi:
+            return ("告警", "教学设计为整课设计，不应带课时段「%s」" % keshi)
+        return ("通过", "")
+    if n == 1 and keshi:
+        return ("告警", "单课时课文，不应带课时段「%s」" % keshi)
+    if n >= 2 and not keshi:
+        return ("告警", "分课时课文（%d课时），应带课时段" % n)
+    return ("通过", "")
+
+
+class KeshiCheckError(ValueError):
+    """课时段一致性校验未通过：由主流程捕获并 exit 2，拒绝产出成品。"""
+
+
+def parse_stem(src, root=None, strict=False):
+    """从源稿名拆出 (课文标题, 课时段, 内容类型)，并推导成品名。
+
+    root 非空时附带课时段一致性校验。strict=True 为硬门禁（告警即抛出），
+    strict=False 为报告模式（仅打印告警）；默认报告模式供推导函数复用。
+    """
     stem = os.path.splitext(os.path.basename(src))[0]
     parts = stem.split("-")
     title = re.sub(r"^\d+", "", parts[0]).strip()
@@ -75,6 +124,16 @@ def parse_stem(src):
         raise ValueError("源稿名无法推导成品名（缺课文标题或内容类型）：" + stem)
     name = "-".join(x for x in (title, keshi, typ) if x) + ".docx"
     validate_name(name)
+    if root:
+        level, msg = keshi_issue(root, title, keshi, typ)
+        if level == "告警":
+            text = "%s（%s）" % (msg, os.path.basename(src))
+            if strict:
+                raise KeshiCheckError("课时校验未通过：" + text)
+            print("  ⚠ 课时校验：" + text, file=sys.stderr)
+        elif level == "缺项":
+            print("  ⚠ 课时校验缺项（无法判定，不阻断）：%s（%s）"
+                  % (msg, os.path.basename(src)), file=sys.stderr)
     return title, keshi, typ, name
 
 
@@ -412,7 +471,16 @@ def main():
     if not os.path.isfile(SPEC):
         raise FileNotFoundError("唯一规范缺失：" + SPEC)
 
-    title, keshi, typ, name = parse_stem(src)
+    try:
+        title, keshi, typ, name = parse_stem(src, root, strict=True)
+    except KeshiCheckError as e:
+        print("\n⛔ 排版已暂停（课时段一致性校验未通过）：")
+        print("  %s" % e)
+        print("\n请按源稿所属课题的实际课时数修正文件名课时段：")
+        print("  单课时课文不带课时段；分课时课文用第一/第二课时；教学设计永不带。")
+        print("  课时段判定依据：教学设计「基本信息·课时安排」。")
+        print("本次未生成、未覆盖任何交付成品。")
+        sys.exit(2)
     profile = a.profile or derive_profile(src)
     header = a.header or title
 
