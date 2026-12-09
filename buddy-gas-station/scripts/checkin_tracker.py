@@ -9,6 +9,7 @@
     python3 checkin_tracker.py checkin       # 记录今日签到已领
     python3 checkin_tracker.py undo          # 撤销今日签到记录
     python3 checkin_tracker.py history       # 签到历史明细
+    python3 checkin_tracker.py backfill YYYY-MM-DD [...]  # 补记历史签到日期
     python3 checkin_tracker.py travel-send   # 记录今日已派喵喵出门
     python3 checkin_tracker.py travel-back   # 记录今日已接喵喵并领奖
     python3 checkin_tracker.py travel-status # 单独看旅行状态与待办提醒
@@ -109,11 +110,22 @@ def travel_lines(data, today):
     return lines
 
 
+def safe_parse_dates(raw_dates):
+    """容错解析日期列表：跳过非法项，避免脏数据导致整个命令崩溃。"""
+    result = []
+    for item in raw_dates:
+        try:
+            result.append(parse(item))
+        except (ValueError, TypeError):
+            continue
+    return result
+
+
 def cmd_status():
     today = date.today()
     yesterday = today - timedelta(days=1)
     data = load()
-    dates = sorted(parse(d) for d in data["dates"])
+    dates = sorted(safe_parse_dates(data["dates"]))
 
     got_today = today in set(dates)
     got_yesterday = yesterday in set(dates)
@@ -231,8 +243,43 @@ def cmd_checkin():
     data["dates"].append(today.isoformat())
     data["dates"].sort()
     save(data)
-    streak = current_streak(sorted(parse(d) for d in data["dates"]), today)
+    streak = current_streak(sorted(safe_parse_dates(data["dates"])), today)
     print(f"已记录今日（{today.isoformat()}）签到。当前连签 {streak} 天。")
+
+
+def cmd_backfill(args):
+    """补记历史签到日期（仅补漏记，拒绝未来日期）。"""
+    today = date.today()
+    if not args:
+        print("用法：python3 checkin_tracker.py backfill YYYY-MM-DD [YYYY-MM-DD ...]")
+        return
+    data = load()
+    s = set(data["dates"])
+    added, skipped, rejected = [], [], []
+    for a in args:
+        try:
+            d = parse(a)
+        except (ValueError, TypeError):
+            rejected.append(f"{a}（格式错误）")
+            continue
+        if d > today:
+            rejected.append(f"{a}（未来日期，拒绝）")
+            continue
+        if d.isoformat() in s:
+            skipped.append(a)
+            continue
+        data["dates"].append(d.isoformat())
+        s.add(d.isoformat())
+        added.append(a)
+    if added:
+        data["dates"].sort()
+        save(data)
+        streak = current_streak(sorted(safe_parse_dates(data["dates"])), today)
+        print("已补记：" + "、".join(added) + f"。当前连签 {streak} 天。")
+    if skipped:
+        print("已存在跳过：" + "、".join(skipped))
+    if rejected:
+        print("未通过：" + "、".join(rejected))
 
 
 def cmd_undo():
@@ -271,7 +318,8 @@ def cmd_travel_back():
     today = date.today()
     data = load()
     if not data["travel"].get("sent"):
-        print("没有派出记录；若已在客户端派出，可先执行 travel-send 再登记接回。")
+        print("没有派出记录，未登记接回。若已在客户端派出，请先执行 travel-send，再执行 travel-back。")
+        return
     data["travel"]["back"] = today.isoformat()
     save(data)
     print(f"已记录今日（{today.isoformat()}）接回喵喵并领奖。")
@@ -292,9 +340,11 @@ def main():
     with_arg = {
         "energy-set": cmd_energy_set,
         "energy-add": cmd_energy_add,
+        "backfill": cmd_backfill,
     }
+    usage = "用法：python3 checkin_tracker.py {status|checkin|undo|history|backfill YYYY-MM-DD|travel-status|travel-send|travel-back|energy-status|energy-set N|energy-add N|energy-open}"
     if len(sys.argv) < 2:
-        print("用法：python3 checkin_tracker.py {status|checkin|undo|history|travel-status|travel-send|travel-back|energy-status|energy-set N|energy-add N|energy-open}")
+        print(usage)
         sys.exit(1)
     cmd = sys.argv[1]
     if cmd in no_arg:
@@ -303,7 +353,7 @@ def main():
         with_arg[cmd](sys.argv[2:])
     else:
         print(f"未知命令：{cmd}")
-        print("用法：python3 checkin_tracker.py {status|checkin|undo|history|travel-status|travel-send|travel-back|energy-status|energy-set N|energy-add N|energy-open}")
+        print(usage)
         sys.exit(1)
 
 

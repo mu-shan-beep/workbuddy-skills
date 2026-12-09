@@ -1,6 +1,6 @@
 ---
 name: buddy-gas-station
-version: 1.3.6
+version: 1.3.7
 author: "格子衫"
 examples_zh:
 - "每天提醒我去加油站领 100 积分，别让我断签"
@@ -8,7 +8,7 @@ examples_zh:
 - "成长计划有哪些任务值得做？能量够开盲盒了吗"
 examples_en:
 - "Remind me daily to claim 100 credits at the check-in station"
-- "When should I send and collect the cat? Keep track for me"
+- "When should I send Buddy on a trip and collect the reward? Keep track for me"
 - "Which growth tasks are worth doing? Do I have enough energy for a blind box"
 display_name: 每日签到任务助手
 display_name_en: Daily Check-in Task Assistant
@@ -63,6 +63,7 @@ python3 scripts/checkin_tracker.py status          # 综合状态（签到+旅�
 python3 scripts/checkin_tracker.py checkin         # 记录今日签到已领（用户确认已手动领取后）
 python3 scripts/checkin_tracker.py undo            # 撤销今日签到记录
 python3 scripts/checkin_tracker.py history         # 签到历史明细
+python3 scripts/checkin_tracker.py backfill 2026-12-05 2026-12-06  # 补记历史签到（拒绝未来日期）
 
 # 喵喵旅行部分
 python3 scripts/checkin_tracker.py travel-status   # 旅行状态与待办提醒
@@ -79,7 +80,8 @@ python3 scripts/checkin_tracker.py energy-open     # 记录开了一次盲盒（
 - 用户说"今天签到了 / 派了喵喵 / 接回来了" → 先确认其确已在客户端手动操作，再执行对应的 `checkin` / `travel-send` / `travel-back`。
 - 用户说"我现在有 X 能量 / 能量加了 5 / 开了个盲盒" → 其从客户端查看后告知，再执行 `energy-set` / `energy-add` / `energy-open`。
 - 用户问状态 → 执行 `status`，把连签天数、距下个 7 天节点还差几天、断签预警、旅行待办、能量/盲盒进度一并汇报。
-- 台账文件默认在 `~/.workbuddy/buddy-gas-station/checkin_log.json`，可用环境变量 `BUDDY_CHECKIN_LOG` 覆盖。
+- 用户说"前几天忘了记 / 补一下 X 号的签到" → 用 `backfill YYYY-MM-DD [...]` 补记历史日期（仅补过去、拒绝未来，重复自动跳过）；补记会影响连签统计，仅按用户申报登记。
+- 台账文件默认在 `~/.workbuddy/buddy-gas-station/checkin_log.json`，可用环境变量 `BUDDY_CHECKIN_LOG` 覆盖。脚本对损坏 JSON 与非法日期做容错，脏日期项会被跳过而非报错。
 
 ## Task 3：设置每日提醒
 
@@ -137,4 +139,4 @@ python3 scripts/checkin_tracker.py energy-open     # 记录开了一次盲盒（
 ## 参考文件
 
 - @references/rules.md — 活动规则、入口、喵喵旅行详解、成长任务与能量/盲盒说明、其他积分渠道与避坑清单。
-- `scripts/checkin_tracker.py` — 本地台账脚本（status / checkin / undo / history / travel-status / travel-send / travel-back / energy-status / energy-set / energy-add / energy-open）。
+- `scripts/checkin_tracker.py` — 本地台账脚本（status / checkin / undo / history / backfill / travel-status / travel-send / travel-back / energy-status / energy-set / energy-add / energy-open）。
