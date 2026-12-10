@@ -12,8 +12,8 @@ examples_en:
 - "Which growth tasks are worth doing? Do I have enough energy for a blind box"
 display_name: 每日签到任务助手
 display_name_en: Daily Check-in Task Assistant
-description: 每日签到、喵喵旅行与成长任务提醒助手。当用户提到"加油站签到""每日领100积分""领取今日礼包""喵喵旅行""派猫猫旅行""成长计划任务""开盲盒""能量""连签/断签""每日积分"或希望每天不错过领取时，应使用本 skill。提供领取路径引导、喵喵旅行早派晚收提醒、成长任务清单与能量/盲盒记录、连签状态、断签预警与每日定时提醒，帮助用户手动完成领取。
-description_zh: 每日签到、喵喵旅行与成长任务提醒助手，提供领取路径引导、喵喵旅行早派晚收提醒、成长任务清单、能量与盲盒记录、连签记录、断签预警与每日定时提醒，帮助用户每天手动领取积分。当用户提到加油站签到、每日领100积分、喵喵旅行、成长计划任务、开盲盒、能量、连签或断签时应使用。
+description: 每日签到、喵喵旅行与成长任务提醒助手。当用户提到"加油站签到""每日领100积分""领取今日礼包""喵喵旅行""派猫猫旅行""成长计划任务""开盲盒""能量""连签/断签""每日积分"或希望每天不错过领取时，应使用本 skill。提供领取路径引导、喵喵旅行早派晚收提醒、成长任务清单与能量/盲盒记录、连签状态、断签预警与每日定时提醒，帮助用户手动完成领取。【分工边界】本技能只做手动领取引导与提醒，不执行自动签到/自动派猫猫；用户说"自动签到/帮我签到/自动派猫猫/不开客户端签到"时一律走 totorosir-workbuddy-checkin，"有哪些积分可领/有什么活动/免费 Token/领奖路径与二维码"走 daily-credits-helper。
+description_zh: 每日签到、喵喵旅行与成长任务提醒助手，提供领取路径引导、喵喵旅行早派晚收提醒、成长任务清单、能量与盲盒记录、连签记录、断签预警与每日定时提醒，帮助用户每天手动领取积分。当用户提到加油站签到、每日领100积分、喵喵旅行、成长计划任务、开盲盒、能量、连签或断签时应使用。手动引导与提醒专用；自动签到/自动派猫猫走 totorosir-workbuddy-checkin，积分全景与活动情报走 daily-credits-helper。
 description_en: A reminder and tracker for daily check-in, cat travel and growth tasks. Provides claim guidance, morning-send/evening-collect travel reminders, task checklists, energy and blind-box tracking, streak tracking, break warnings and daily reminders, helping users manually claim credits. Use when the user mentions daily check-in, 100 credits, cat travel, growth tasks, energy, blind boxes, or sign-in streaks.
 agent_created: true
 ---

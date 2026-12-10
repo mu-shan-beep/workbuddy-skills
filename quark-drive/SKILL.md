@@ -3,7 +3,7 @@ name: quark-drive
 version: 1.0.0
 display_name: 夸克网盘助手
 display_name_en: Quark Drive
-description_zh: 夸克网盘自动化工具：自动转存（别人的分享链接存入自己网盘）、自动分享（生成链接和提取码）、目录监控自动分享，以及列目录/搜索/删除/重命名/移动等文件管理，附 Cookie 自动获取。基于网页端抓包 API，已实测 3600+ 部批量转存零风控。
+description_zh: 夸克网盘自动化工具：自动转存（别人的分享链接存入自己网盘）、自动分享（生成链接和提取码）、目录监控自动分享，以及列目录/搜索/删除/重命名/移动等文件管理，附 Cookie 自动获取。基于网页端抓包 API，已实测 3600+ 部批量转存零风控。【分工边界】本技能专注批量转存分享链接、目录监控自动分享与批量文件整理；文件上传/下载（断点续传）、批量重命名与撤销、网盘搜索、相册整理、AI 助手、会员开通等官方全套操作走 quarkclouddrive。
 description_en: Quark cloud drive automation save (others' share links to your drive), share (generate links with passcodes), directory monitoring with auto-sharing, and file management (list/search/delete/rename/move), with auto Cookie acquisition. Based on real web-capture APIs, battle-tested with 3600+ batch saves without risk control.
 description: 夸克网盘自动化工具：自动转存（别人的分享链接存入自己网盘）+ 自动分享（把自己的文件/目录生成分享链接和提取码）+ 目录监控自动分享。触发词：夸克网盘、转存、夸克分享、分享链接、pan.quark.cn、自动分享、监控网盘目录。基于网页端抓包 API，已实测 3600+ 部批量转存零风控。
 agent_created: true
