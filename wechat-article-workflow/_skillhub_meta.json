@@ -1,0 +1,12 @@
+{
+  "name": "公众号文章工作流",
+  "installedAt": 1797079859879,
+  "source": "marketplace",
+  "version": "1.0.0",
+  "skillId": "skill_2096058242372612096",
+  "pay_mode": 0,
+  "description_zh": "公众号文章完整工作流：选题→素材→写作→去 AI 味→配图→封面→排版→推送草稿箱。",
+  "description_en": "End-to-end WeChat article pipeline from topic to draft push, including illustration and layout.",
+  "display_name_en": "WeChat Article Workflow",
+  "iconSource": "letter:auto"
+}
