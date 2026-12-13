@@ -34,6 +34,10 @@ import time
 import urllib.request
 
 CHROME_CANDIDATES = [
+    # macOS（实测：本机 Chrome 全称即此路径）
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
+    # Windows
     r"C:/Program Files/Google/Chrome/Application/chrome.exe",
     r"C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
 ]
@@ -149,6 +153,11 @@ def launch(headless: bool) -> subprocess.Popen:
         f"--remote-debugging-port={PORT}",
         "--no-first-run", "--no-default-browser-check",
         "--disable-features=Translate",
+        # 无 GPU / 沙箱环境（远程、无显示器、CI）下 Chrome 会因
+        # `GPU process isn't usable. Goodbye.` 崩溃退出，GUI 窗口根本不显示。
+        # 这些开关在无 GPU 的 macOS 与 Linux 上实测必需，Windows 亦无害。
+        "--no-sandbox", "--disable-gpu", "--disable-gpu-sandbox",
+        "--disable-dev-shm-usage",
     ]
     if headless:
         args += ["--headless=new", "--window-size=1280,900"]

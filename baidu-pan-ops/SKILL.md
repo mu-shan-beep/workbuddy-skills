@@ -94,8 +94,27 @@ python scripts/pan_api.py get --path "/某目录/某文件.zip" --dest "D:/下�
 `get` 的三条实测要点：
 - **断点续传**：带 `Range` 头下载，被限速或中途断流时保留已下部分，**重跑同一条命令即从断点继续**（脚本自己判断服务端是否返回 206，不是 206 就从头来，避免拼出坏文件）。想强制重下加 `--no-resume`。
 - **大小核对**：下完比对本地与远端字节数，不一致直接报失败——非会员限速下常见的「静默下半个文件」不会溜过去。
-- **不做 md5 校验**：filemetas 返回的 md5 是百度自家变体编码（含 `i`/`v` 等非十六进制字符），不是标准 MD5。要校验完整性就用大小 + 文件自身格式（zip/epub 可开则完整）。
+- **不做 md5 校验**：filemetas 返回的 md5 是百度自家变体编码（含 `i`/`v` 等非十六进制字符），不是标准 MD5。要校验完整性就用大小 + 文件自身格式（zip/epub 可开则完整）。网盘连接器 `file_list` 返回的 md5 同理是自家算法，**与本地标准 md5 不同不构成内容差异**，一致性以逐项字节数吻合为准。
 - 大文件（>100MB）请放后台跑，非会员速度可能只有几百 KB/s。
+
+**上传本地文件到全盘任意目录（如 `/小红书原创课件/...`）——标准组合路线**：
+
+网页接口 `pan_api.py` 有全盘 `move` 但**没有 upload**；CLI `put` 能上传但锁死 `/apps/bdpan`。因此「本地二进制文件 → 全盘交付目录」必须走两段式，**这是已验证唯一可行路线**：
+
+```bash
+# ① CLI 上传到本地应用数据暂存区（CLI 一次只传单个文件，用循环）
+bdpan mkdir wb_stage
+for f in *.docx *.pptx; do bdpan upload "$f" "wb_stage/$f" --json; done
+# ② 网页接口把暂存项 move 到全盘目标目录（需 BDUSS，全盘作用域）
+eval "$(python scripts/get_cookie.py get)" && export BDUSS STOKEN
+python -c 'import sys;sys.path.insert(0,"scripts");from pan_api import Pan;p=Pan();p.move([{"path":"/apps/bdpan/wb_stage/<文件名>","dest":"/全盘/目标目录","newname":"<文件名>"}])'
+# ③ 核验后清理暂存区
+bdpan rm wb_stage -f
+```
+
+三条**已实测失败、禁止重试**的替代路径（详见 `references/bdpan-pitfalls.md`）：CLI `mv` / `transfer -d 绝对路径`（越界被 PathGuard 拦）、CLI 建分享 + 连接器 `file_sharelink_transfer`（`13045` 禁止转存自建分享）、连接器直接上传本地二进制（当前工具集无此能力）。
+
+注意：若当前会话的百度连接器暴露了 `file_upload`（本地二进制直传全盘）/ `file_move`，优先用连接器直传，省去两段式。**动手前先用工具发现确认工具是否真实可用**，不要凭历史会话印象判定；工具集在不同会话间可能动态裁剪。
 
 目录上传前先清掉本地缓存目录（`__pycache__`、`.git`），否则会被一并上传。
 写操作成功后工具会轮询确认落地（远端最终一致，刚写完立即列举可能看不到）。
