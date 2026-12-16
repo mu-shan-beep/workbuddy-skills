@@ -23,26 +23,27 @@ agent_created: true
 2. **只对文件夹编号**：编号对象是文件夹（如 `01_xxx`），严禁对文件编号。文件名带引流的去引流重命名，不算编号。
 3. **新建链接一律免提取码**：用 `share <fid> --no-pwd`，文案不写"提取码：xxxx"行。
 4. **不放朋友圈/微信群短版**：文案与排版均不写该区块，结语不出现"短版"字样。
+5. **排版主题轮换（2026-12-16 用户裁定）**：不再固定摸鱼绿。按固定顺序轮换 4 套主题：**只此青绿 → 摸鱼绿 → 红白色系 → 石墨极简风**，每写一篇取下一套、循环往复。轮换进度记在工作区 `.workbuddy/theme-rotation.json`（`{"last_index": n}`，n=0..3，对应上述顺序）；每次排版前读取并 +1 取模 4，写完回写。已有旧文章不回溯改主题。产物命名随主题变：`{名}_排版_{中文名}({标识}).html`（标识：zhici-qinglv / moyu-green / red-white / graphite-minimal）。调用 gzh-design 时显式指定该主题。
 
 ## 主流程（8 步）
 
 详细步骤、命令模板、踩坑经验见 [references/workflow.md](references/workflow.md)。按序执行，每步校验通过再进下一步：
 
 1. **抓取对标文章** — 用桌面 Chrome UA 抓取，解析标题/正文/配图。用 `scripts/fetch_weixin_article.py`。
-2. **转存夸克资源** — peek 验证链接有效 → save 到「网盘拉新」目录 → 定位转存后 fid。
+2. **转存夸克资源** — **转存前先查资源库（步骤9 文档），写过的资源直接复用已有链接、跳过转存**；仅全新资源才：peek 验证 → save 到「网盘拉新」目录 → 定位转存后 fid。
 3. **清引流 + 编号** — 检查引流信息并清除（单条 fid、进回收站）；对文件夹编号。
 4. **生成免码链接** — `share <fid> --no-pwd`，peek 验证可读。
 5. **写拉新文案** — 产出 md，含资源清单、领取方式、自有链接；无提取码行、无短版。
-6. **排版** — 调用 `gzh-design` skill（摸鱼绿主题），生成 HTML + 预览页，过校验脚本。
+6. **排版** — 调用 `gzh-design` skill，按主题轮换规则（规则 5）取当前主题，生成 HTML + 预览页，过校验脚本，回写轮换计数器。
 7. **推送草稿箱** — 调用 `wechat-publisher` skill，带 `--cover`，可选 `--digest` 做摘要 SEO。
-8. **更新台账** — 把文章信息登记到「公众号文章发布台账.xlsx」（按公众号分类，追踪重写分发）。
+8. **更新台账 + 资源库** — ①把文章信息登记到「公众号文章发布台账.xlsx」（按公众号分类，追踪重写分发）；②**直接在智能文档 `NuZOhMdkFLKz`（读者版资源库）里追加新资源**（表格已弃用，不再维护），**追加前先查重**（链接命中/名称主题相似均跳过，实证判重，详见 workflow.md 步骤9）；③**追加后按四维标准核对资源名**（名实一致/无引流/平台提取码正确/无错别字年份错），给用户明确结论（含新增几条、跳过几条及原因）。详见 workflow.md 步骤9。
 
 ## 调用已有能力
 
-- **排版**：`gzh-design` skill（摸鱼绿主题，盘点/清单配方）。产物 `{名}_排版_摸鱼绿(moyu-green).html` + `_预览.html`。
+- **排版**：`gzh-design` skill（盘点/清单配方），主题按规则 5 轮换：只此青绿(zhici-qinglv) / 摸鱼绿(moyu-green) / 红白色系(red-white) / 石墨极简风(graphite-minimal)。产物 `{名}_排版_{中文名}({标识}).html` + `_预览.html`。
 - **推送**：`wechat-publisher` skill。命令见 workflow.md，必须传 `--cover`。
 - **夸克操作**：`quark-drive` skill 的 `quark_cli.py`（find/list/mkdir/save/share/peek/delete/rename）。
-- **腾讯文档**：`tencent-docs` skill（资源合集库智能表格联动，可选）。
+- **腾讯文档**：`tencent-docs` skill。资源库=**智能文档 `NuZOhMdkFLKz`（唯一数据源+读者落地页）**，直接在文档里追加资源；旧表格 `NBrpegPErxzP` 已弃用不再维护。
 
 ## 关键脚本
 
