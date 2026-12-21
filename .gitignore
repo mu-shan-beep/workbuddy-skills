@@ -54,6 +54,9 @@ cookie.txt
 # 夸克官方 Skill 登录授权后自动写入的账号令牌（accessToken / refreshToken，账号级凭据）
 # 此文件曾在 85c25e7 以「仅空 deviceId」状态入库；授权后被写入真实令牌，故从索引移除并永久排除。
 quarkclouddrive/workbuddy/config.json
+# 国家中小学智慧教育平台登录后自动写入的会话令牌（access_token / mac_key，账号级凭据，严禁入库）
+# 由 smartedu-download/scripts/token_manager.py、_auto_login.py 运行时写入，本地文件保留在原位。
+smartedu-download/smartedu_token.txt
 *.key
 *.pem
 *.p12

@@ -651,6 +651,7 @@ def main():
     parser.add_argument("--token-file", help="token文件路径")
     parser.add_argument("--out", default=".", help="输出目录")
     parser.add_argument("--no-bookmark", action="store_true", help="不添加PDF书签")
+    parser.add_argument("--no-multimedia", action="store_true", help="不下载音频等多媒体资源")
     parser.add_argument("--batch", help="从文件读取URL列表")
     args = parser.parse_args()
 

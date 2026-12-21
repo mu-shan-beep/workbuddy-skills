@@ -698,9 +698,13 @@ def search_tch_material(keyword, index=None, max_parts=None):
     """按关键词（标题/出版社/学科/年级/版本片段）检索教材，返回匹配元数据列表。
 
     解决「搜索 API 403 无法按名下载」的痛点：用匿名整库索引离线检索。
+
+    关键词按空白拆成多个词（AND 语义）：每个词都要在 标题/标签/出版社 中出现。
+    例："英语 必修" → 同时含"英语"和"必修"；"人教版 英语 七年级" 同理。
+    （历史 bug：整串 kw in hay 导致任何带空格的组合查询恒 0 命中。）
     """
-    kw = (keyword or "").strip().lower()
-    if not kw:
+    tokens = [t for t in (keyword or "").strip().lower().split() if t]
+    if not tokens:
         return []
     idx = index if index is not None else fetch_tch_material_index(max_parts=max_parts)
     hits = []
@@ -717,8 +721,15 @@ def search_tch_material(keyword, index=None, max_parts=None):
                                  or t.get("title") or ""))
             else:
                 parts.append(str(t))
+        # 真正的出版社/提供方名称在 provider_list（provider 只是容器 UUID）
+        provs = r.get("provider_list") or []
+        for p in provs:
+            if isinstance(p, dict):
+                parts.append(str(p.get("name") or ""))
+            elif p:
+                parts.append(str(p))
         tag_str = " ".join(p for p in parts if p)
         hay = (title + " " + (r.get("provider") or "") + " " + tag_str).lower()
-        if kw in hay:
+        if all(tok in hay for tok in tokens):
             hits.append(r)
     return hits

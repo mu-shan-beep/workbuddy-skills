@@ -249,25 +249,69 @@ def _grab_from_page(page):
     return None, None
 
 
+def _pick_browser_channel():
+    """自动探测本机可用的 Chromium 系浏览器通道：Edge 优先，回退 Chrome。
+    返回 "msedge" / "chrome" / None（None 表示用 Playwright 自带 chromium）。
+    历史 bug：硬编码 channel="msedge"，macOS/Linux 无 Edge 时直接启动失败。
+    """
+    if sys.platform == "darwin":
+        cands = [
+            ("msedge", "/Applications/Microsoft Edge.app"),
+            ("chrome", "/Applications/Google Chrome.app"),
+        ]
+        for ch, path in cands:
+            if os.path.exists(path):
+                return ch
+        return None
+    if sys.platform.startswith("win"):
+        cands = [
+            ("msedge", os.path.expandvars(r"%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe")),
+            ("msedge", os.path.expandvars(r"%ProgramFiles%\Microsoft\Edge\Application\msedge.exe")),
+            ("chrome", os.path.expandvars(r"%ProgramFiles%\Google\Chrome\Application\chrome.exe")),
+            ("chrome", os.path.expandvars(r"%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe")),
+        ]
+        for ch, path in cands:
+            if path and os.path.exists(path):
+                return ch
+        return None
+    import shutil
+    for ch, exe in (("msedge", "microsoft-edge"), ("msedge", "microsoft-edge-stable"),
+                    ("chrome", "google-chrome"), ("chrome", "google-chrome-stable")):
+        if shutil.which(exe):
+            return ch
+    return None
+
+
 def _launch_pw(headless, profile_dir):
-    """启动 Playwright（channel=msedge 复用系统 Edge，无需下载 Chromium）。
-    返回 (playwright_ctx, page)。失败时抛异常。
+    """启动 Playwright（自动探测本机 Edge/Chrome 复用系统浏览器，无需下载 Chromium）。
+    回退顺序：探测到的浏览器通道 → Playwright 自带 chromium。
+    返回 (playwright, context, page)。失败时抛异常。
     """
     from playwright.sync_api import sync_playwright
-    import shutil
     profile = os.path.abspath(profile_dir)
     os.makedirs(profile, exist_ok=True)
-    # Edge 正在运行时持久化上下文会冲突；提示用户但先尝试
     pw = sync_playwright().start()
-    ctx = pw.chromium.launch_persistent_context(
+    kwargs = dict(
         user_data_dir=profile,
-        channel="msedge",
         headless=headless,
         args=["--start-maximized", "--disable-blink-features=AutomationControlled"],
         no_viewport=True,
     )
-    page = ctx.pages[0] if ctx.pages else ctx.new_page()
-    return pw, ctx, page
+    prefer = _pick_browser_channel()
+    last_err = None
+    for channel in ([prefer] if prefer else []) + [None]:
+        try:
+            extra = dict(kwargs)
+            if channel:
+                extra["channel"] = channel
+            ctx = pw.chromium.launch_persistent_context(**extra)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            return pw, ctx, page
+        except Exception as e:
+            last_err = e
+            print(f"[token_manager] 浏览器通道 {channel or 'playwright-chromium'} 启动失败：{e}")
+    pw.stop()
+    raise last_err
 
 
 def refresh_from_profile(token_file, profile_dir=DEFAULT_PROFILE, timeout=120):
@@ -314,16 +358,49 @@ def refresh_from_profile(token_file, profile_dir=DEFAULT_PROFILE, timeout=120):
             pass
 
 
+def _make_sso_route_handler():
+    """绕过 ORB：mock uc-sso 的 sso/tokens 请求（跨域响应被浏览器 Opaque Response
+    Blocking 拦截会导致 Vue 登录页初始化崩溃、表单不渲染）。"""
+    import re as _re
+
+    def handle_route(route):
+        url = route.request.url
+        if "sso/tokens" in url:
+            m = _re.search(r"callback=([^&]+)", url)
+            cb = m.group(1) if m else "cb"
+            body = f'{cb}({{"code":0,"data":{{"token":"mock","deviceId":"mock"}}}})'
+            route.fulfill(status=200, content_type="application/javascript", body=body)
+        else:
+            route.continue_()
+    return handle_route
+
+
+def _attach_token_response_listener(page, captured):
+    """登录提交后直接从 POST uc-gateway/v1.1/tokens 响应体提取 token（不依赖页面跳转）。"""
+    def on_response(r):
+        try:
+            if "uc-gateway.ykt.eduyun.cn/v1.1/tokens" in r.url and r.request.method == "POST":
+                data = json.loads(r.body().decode("utf-8", errors="replace"))
+                if data.get("access_token"):
+                    captured["access_token"] = data["access_token"]
+                    captured["mac_key"] = data.get("mac_key", "") or ""
+                    captured["expires_at"] = data.get("expires_at", "") or ""
+        except Exception:
+            pass
+    page.on("response", on_response)
+
+
 def _acquire_playwright(token_file, profile_dir=DEFAULT_PROFILE, headless=False, timeout=300):
-    """兜底：Playwright 弹出真实 Edge 窗口登录（与旧实现一致）。"""
+    """兜底：Playwright 弹出浏览器窗口登录（自动探测 Edge/Chrome）。"""
     token_file = os.path.abspath(token_file)
     profile = os.path.abspath(profile_dir)
     try:
         pw, ctx, page = _launch_pw(headless=headless, profile_dir=profile)
     except Exception as e:
-        print(f"[token_manager] 启动 Edge 失败：{e}")
+        print(f"[token_manager] 启动浏览器失败：{e}")
         return 2
 
+    captured = {}
     try:
         try:
             page.goto(HOME_URL, wait_until="domcontentloaded", timeout=60000)
@@ -338,10 +415,16 @@ def _acquire_playwright(token_file, profile_dir=DEFAULT_PROFILE, headless=False,
 
         print()
         print("=" * 56)
-        print("请在弹出的 Edge 窗口中完成登录（平台页支持 扫码 / 账号密码）")
+        print("请在弹出的浏览器窗口中完成登录（平台页支持 扫码 / 账号密码）")
         print(f"等待最多 {timeout} 秒……")
         print("=" * 56)
         print()
+        # 规避 ORB：登录页初始化依赖 uc-sso 的 sso/tokens 跨域响应
+        try:
+            page.route("**/*", _make_sso_route_handler())
+            _attach_token_response_listener(page, captured)
+        except Exception as e:
+            print(f"[token_manager] 安装登录页路由拦截失败（忽略）：{e}")
         try:
             page.goto(UC_LOGIN_URL, wait_until="domcontentloaded", timeout=60000)
         except Exception as e:
@@ -350,6 +433,10 @@ def _acquire_playwright(token_file, profile_dir=DEFAULT_PROFILE, headless=False,
         deadline = time.time() + timeout
         while time.time() < deadline:
             at, mk = _grab_from_page(page)
+            if not at and captured.get("access_token"):
+                at = captured["access_token"]
+                mk = captured.get("mac_key", "") or ""
+                break
             if at:
                 break
             time.sleep(2)
