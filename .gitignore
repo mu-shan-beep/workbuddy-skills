@@ -36,8 +36,9 @@ Thumbs.db
 
 # --- 第三方技能（不计入备份；本机文件原样保留）---
 # 判定依据：含 _skillhub_meta.json（市场/技能中心安装）、来自上游开源仓库或官方分发。
-# 2026-12-25 用户裁定收窄备份口径，以下 28 个第三方技能目录已从索引移出（git rm --cached），
-# 首次清理见提交记录；新增第三方技能请登记在本段，不要再入库。
+# 2026-12-25 用户裁定收窄备份口径：以下 34 个第三方技能目录已从索引移出（git rm --cached），
+# 首次清理见提交记录（28 个）；同日二次收窄，学科教学 6 个经用户确认非本机自建，一并移出。
+# 新增第三方技能请登记在本段，不要再入库。
 # 市场／技能中心安装（10）：
 /baidu-pan-ops/
 /buddy-gas-station/
@@ -56,6 +57,13 @@ Thumbs.db
 /teachable-figures/
 /forma/
 /handdraw-style-prompter/
+# 学科教学交互网页与讲解视频（6；用户 2026-12-25 确认非本机自建）：
+/edu-analytic-geometry/
+/edu-solid-geometry/
+/edu-chem-reaction/
+/edu-math-video/
+/edu-physics-video/
+/edu-chem-video/
 # Remotion 官方技能（12）：
 /remotion-captions/
 /remotion-create/

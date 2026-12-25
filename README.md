@@ -22,19 +22,20 @@
 | 类别 | 目录 |
 |---|---|
 | 自建·治理名单（8，`rule_audit.py` 纳管） | `teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`、`ppt-visual-style`、`interactive-courseware`、`xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article` |
-| 自建·教学视频与调度（7，未纳 `rule_audit.py` 治理） | `delivery-desk`、`edu-analytic-geometry`、`edu-chem-reaction`、`edu-chem-video`、`edu-math-video`、`edu-physics-video`、`edu-solid-geometry` |
+| 自建·调度（1，未纳 `rule_audit.py` 治理） | `delivery-desk` |
 
 > **自建判定标准（沿用 2026-11-13 用户裁定）**：目录内含 `_skillhub_meta.json`（市场／技能中心安装标志）
 > 的一律判为**第三方**，即便 frontmatter 误标 `agent_created: true` 也不算自建。
 > 无 `_skillhub_meta.json` 但可考为上游开源仓库或官方分发的，同样判第三方（见下表）。
 
-**已移出索引的第三方技能（28，2026-12-25，本地文件原样保留）**
+**已移出索引的第三方技能（34，2026-12-25，本地文件原样保留）**
 
 | 来源 | 目录 |
 |---|---|
 | 市场／技能中心安装（10） | `baidu-pan-ops`、`buddy-gas-station`、`gzh-design`、`ima-skills`、`pdfkit-py`、`quark-drive`、`smartedu-download`、`totorosir-workbuddy-checkin`、`wechat-article-workflow`、`wps-office-suite__skillhub` |
 | 官方分发／上游开源（6） | `quarkclouddrive`、`seewo-easinote-assistant-skill`、`ppt-master`、`teachable-figures`、`forma`、`handdraw-style-prompter` |
 | Remotion 官方技能（12） | `remotion-captions`、`remotion-create`、`remotion-docs`、`remotion-elements`、`remotion-interactivity`、`remotion-license`、`remotion-maps`、`remotion-multimedia`、`remotion-render`、`remotion-saas`、`remotion-studio`、`remotion-upgrade` |
+| 学科教学交互与视频（6，用户 2026-12-25 确认非本机自建） | `edu-analytic-geometry`、`edu-solid-geometry`、`edu-chem-reaction`、`edu-math-video`、`edu-physics-video`、`edu-chem-video` |
 
 **同步移出的附属目录**：`remotion-best-practices`、`remotion-markup`（软链集合，无 `SKILL.md`）、
 `generated-images`（渲染产物）、`teardown`（原 submodule，gitlink 已从索引移出，`.gitmodules` 同步清空）。
@@ -57,7 +58,7 @@
 
 | 类别 | 内容 |
 |---|---|
-| 第三方技能 | 上表 28 个目录、2 个 Remotion 附属目录、9 个嵌套仓库与 `teardown` |
+| 第三方技能 | 上表 34 个目录、2 个 Remotion 附属目录、9 个嵌套仓库与 `teardown` |
 | 运行时数据 | `/.workbuddy/`、根目录 `*_migration.json` 等应用迁移标记 |
 | 凭证 / 密钥（严禁入库） | `*.env`、`*-cred.json`、`*-rt.json`、`cookie.txt`、`*.key`、`*.pem`、`*.p12`、`*.pfx`、`notify_config.json`、`quarkclouddrive/workbuddy/config.json`、`smartedu-download/smartedu_token.txt` |
 | 编译与编辑器垃圾 | `__pycache__/`、`*.pyc`、`.venv/`、`.DS_Store`、`._*`、`.idea/`、`.vscode/`、`*.swp` |
