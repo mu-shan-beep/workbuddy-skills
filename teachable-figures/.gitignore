@@ -1,6 +1,0 @@
-node_modules/
-.DS_Store
-.audit/
-test-results/
-dist/
-assets/anatomy/examples/*/*.html

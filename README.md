@@ -1,15 +1,16 @@
-# WorkBuddy 技能库 · 全量备份仓库
+# WorkBuddy 技能库 · 自建技能备份仓库
 
-本仓库是 `~/.workbuddy/skills/` 的**全量快照**：本机所有技能目录一律入库，不区分自建与他源。
+本仓库是 `~/.workbuddy/skills/` 下**自建技能**的版本备份：只收录本机自建／自行维护的技能目录，
+技能市场、技能中心、GitHub 克隆的第三方技能一律不入库。
 
 - **本地根目录**：`~/.workbuddy/skills/`
-- **远程仓库**：`git@github.com:mu-shan-beep/workbuddy-skills.git`（私有）
+- **远程仓库**：`git@github.com:mu-shan-beep/workbuddy-skills.git`
 - **主分支**：`main`
 
-> **收录原则（2026-11-08 用户裁定，2026-11-11 复核确认「以最新为准」）**
-> 一律全量备份，不区分自建／插件市场／技能中心／GitHub 安装。新增技能目录直接提交，
-> 不追加 `.gitignore` 排除项。理由：换机时一次 clone 即可完整复原，无需逐个重装。
-> 旧版 README 的「只备份自建 4 个、第三方一律排除」口径已废止。
+> **收录原则（2026-12-25 用户裁定，取代 2026-11-08「一律全量备份」口径）**
+> 只备份自建技能：新增**自建**技能目录直接提交，无需改 `.gitignore`；
+> 新增**第三方**技能目录须登记进 `.gitignore`「第三方技能」段，不得入库。
+> 口径变更须同步 `.gitignore`、本文件与全局长期记忆三处。
 
 **本文件只写仓库级规则。** 各技能的用途、流程、版式参数与实现细节，一律以该技能自己的
 `SKILL.md` 及其 `references/` 为准，此处不复述，避免两处规则打架或随版本漂移。
@@ -20,41 +21,49 @@
 
 | 类别 | 目录 |
 |---|---|
-| 自建技能（6，本机维护） | `lesson-typeset`、`lesson-transcript`、`xhs-lesson-notes`、`interactive-courseware`、`teaching-ppt-workflow`、`ppt-visual-style` |
-| 第三方·市场安装（9，只报不改） | `quark-drive`、`baidu-pan-ops`、`totorosir-workbuddy-checkin`、`ima-skills`（官方「腾讯ima」）、`wps-office-suite__skillhub`、`teachable-figures`、`ppt-master`、`pdfkit-py`、`teardown` |
+| 自建·治理名单（8，`rule_audit.py` 纳管） | `teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`、`ppt-visual-style`、`interactive-courseware`、`xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article` |
+| 自建·教学视频与调度（7，未纳 `rule_audit.py` 治理） | `delivery-desk`、`edu-analytic-geometry`、`edu-chem-reaction`、`edu-chem-video`、`edu-math-video`、`edu-physics-video`、`edu-solid-geometry` |
 
-> **自建判定标准（2026-11-13 用户裁定）**：目录内含 `_skillhub_meta.json`（技能市场安装标志）的一律判为**第三方**，
-> 即便 frontmatter 误标 `agent_created: true` 也不算自建，体检只报不改。
-> 据此 `quark-drive`、`baidu-pan-ops`、`totorosir-workbuddy-checkin` 由「自建」改判第三方，自建口径由 9 个收紧为 **6 个**。
-> 机器判定实现在 `teaching-ppt-workflow/scripts/rule_audit.py::is_owned()`。
+> **自建判定标准（沿用 2026-11-13 用户裁定）**：目录内含 `_skillhub_meta.json`（市场／技能中心安装标志）
+> 的一律判为**第三方**，即便 frontmatter 误标 `agent_created: true` 也不算自建。
+> 无 `_skillhub_meta.json` 但可考为上游开源仓库或官方分发的，同样判第三方（见下表）。
 
-> **同能力多版本取舍（2026-11-12）**：以官方版为主；没有官方版就以最新版为主。
-> 已据此下线 `ima-skills__skillhub`（技能中心旧版 IMA 技能）与 `plugins/ppt-native-animator`（PPT 原生动画插件）。
-> 删除已随提交 `6b10ab3` 入库；其父提交 `935708b` 仍含全部 57 个文件，
-> 需要时用 `git checkout 935708b -- <路径>` 恢复。
+**已移出索引的第三方技能（28，2026-12-25，本地文件原样保留）**
 
-✅ `codex-skills/` **已于 2026-11-13 删除**（用户裁定，`/usr/bin/trash` 移入废纸篓可恢复）。
-删除前已核对：内部 3 个副本（`interactive-courseware` 差 227 行、`teaching-ppt-workflow` 差 108 行、`ppt-visual-style` 差 12 行）
-均为被主目录完全替代的旧实现，主目录 `SKILL.md` 对旧副本独有文件（`agents/openai.yaml`、`references/improvement-loop.md` 等 6 个）零引用。
-该目录曾因位于技能扫描路径内导致同名技能重复注册与旧版本漂移，且 `rule_audit.py` 只扫一层、从未覆盖到它——属长期失检区，一并清除。
+| 来源 | 目录 |
+|---|---|
+| 市场／技能中心安装（10） | `baidu-pan-ops`、`buddy-gas-station`、`gzh-design`、`ima-skills`、`pdfkit-py`、`quark-drive`、`smartedu-download`、`totorosir-workbuddy-checkin`、`wechat-article-workflow`、`wps-office-suite__skillhub` |
+| 官方分发／上游开源（6） | `quarkclouddrive`、`seewo-easinote-assistant-skill`、`ppt-master`、`teachable-figures`、`forma`、`handdraw-style-prompter` |
+| Remotion 官方技能（12） | `remotion-captions`、`remotion-create`、`remotion-docs`、`remotion-elements`、`remotion-interactivity`、`remotion-license`、`remotion-maps`、`remotion-multimedia`、`remotion-render`、`remotion-saas`、`remotion-studio`、`remotion-upgrade` |
 
-**备份范围 ≠ 自动触发范围**：全量入库只决定「哪些文件进版本库」；哪些技能可被自动调用，
+**同步移出的附属目录**：`remotion-best-practices`、`remotion-markup`（软链集合，无 `SKILL.md`）、
+`generated-images`（渲染产物）、`teardown`（原 submodule，gitlink 已从索引移出，`.gitmodules` 同步清空）。
+
+**独立 `.git` 的嵌套仓库（非自建，不入库）**：`teardown`、`chinese-poetry`、`edulab`、
+`huashu-art-motion`、`mukun-md-push-wechat`、`remotion-official`、`tongjiang-lab`、`wang-motion`、
+`wechat-publisher`、`wise-motion`。
+
+> **历史说明**：第三方技能曾在 2026-11-08「全量口径」下入库，2026-12-25 按新口径从索引移出，
+> 其文件仍留在既有提交历史中（公开仓库可见）。如需彻底清除历史，须重写历史并强推，另行决定。
+
+**备份范围 ≠ 自动触发范围**：入库只决定「哪些文件进版本库」；哪些技能可被自动调用，
 由会话路由表与 `settings.json` 的 `skillOverrides` 决定，两套口径互不影响。
 
 ---
 
 ## 二、忽略规则（与 `.gitignore` 一致）
 
-只排除运行时数据、凭证与垃圾，**不按来源排除任何技能目录**：
+除第三方技能目录外，只排除运行时数据、凭证与垃圾：
 
 | 类别 | 内容 |
 |---|---|
+| 第三方技能 | 上表 28 个目录、2 个 Remotion 附属目录、9 个嵌套仓库与 `teardown` |
 | 运行时数据 | `/.workbuddy/`、根目录 `*_migration.json` 等应用迁移标记 |
-| 凭证 / 密钥（严禁入库） | `*.env`、`*-cred.json`、`*-rt.json`、`cookie.txt`、`*.key`、`*.pem`、`*.p12`、`*.pfx`、`notify_config.json` |
+| 凭证 / 密钥（严禁入库） | `*.env`、`*-cred.json`、`*-rt.json`、`cookie.txt`、`*.key`、`*.pem`、`*.p12`、`*.pfx`、`notify_config.json`、`quarkclouddrive/workbuddy/config.json`、`smartedu-download/smartedu_token.txt` |
 | 编译与编辑器垃圾 | `__pycache__/`、`*.pyc`、`.venv/`、`.DS_Store`、`._*`、`.idea/`、`.vscode/`、`*.swp` |
-| 排版产物 | `/output/`、`~$*`、`*.log`、`*.tmp` |
+| 排版产物 | `/output/`、`~$*`、`*.log`、`*.tmp`、`/generated-images/` |
 
-凭证类文件不在仓库内，换机后需重新授权；技能文件本身可完整恢复。
+凭证类文件不在仓库内，换机后需重新授权；自建技能文件可完整恢复。
 
 ---
 
@@ -66,7 +75,7 @@ git clone git@github.com:mu-shan-beep/workbuddy-skills.git ~/.workbuddy/skills
 ```
 
 已有目录时先改名留存再 clone，不要直接覆盖；恢复后重启 WorkBuddy 刷新技能列表。
-第三方技能已随仓库恢复，**无需从技能中心或插件市场补装**。
+第三方技能不在本仓库内，**需要时从技能中心／插件市场或上游仓库单独安装**。
 
 ---
 
@@ -81,4 +90,4 @@ git clone git@github.com:mu-shan-beep/workbuddy-skills.git ~/.workbuddy/skills
 
 ---
 
-_最后整理：2026-11-11_
+_最后整理：2026-12-25（口径收窄为自建技能）_

@@ -19,10 +19,10 @@ Thumbs.db
 .idea/
 .vscode/
 
-# --- 技能目录：一律全量备份，不区分自建与他源（2026-11-08 用户裁定）---
-# 本仓库是「本机全部技能」的快照，市场/技能中心/GitHub 安装的第三方技能同样入库，
-# 不因「上游可重装」而排除。新增技能目录无需改此文件，直接提交即可。
-# 仅排除下文的运行时数据、凭证与本机垃圾，别的一概备份。
+# --- 技能目录：只备份自建技能（2026-12-25 用户裁定，改自 2026-11-08 全量口径）---
+# 入库范围＝本机自建／自行维护的技能目录；技能市场、技能中心、GitHub 克隆的第三方技能一律不入库。
+# 新增自建技能目录：直接提交，无需改此文件。新增第三方技能目录：登记到下方「第三方技能」段。
+# 第三方技能：本机文件原样保留，只从版本库移出，不删除。
 
 # --- WorkBuddy 运行时目录（记忆、自动化等应用数据，非技能内容）---
 /.workbuddy/
@@ -34,12 +34,55 @@ Thumbs.db
 /.user_invocable_only_to_off_migration.json
 /_bm_skillid_migration.json
 
-# --- 技能自带的嵌套仓库（teardown/）---
-# teardown/ 是从上游 https://github.com/elvarofficial/teardown 克隆的第三方技能，目录内含 .git。
-# git 对「内含 .git 的子目录」一律登记为 gitlink（mode 160000），无法用本文件绕过；
-# 故已按 git submodule 正规登记，指针记录在 .gitmodules 与索引中。
-# 取回其内容：git submodule update --init --recursive
-# 其 node_modules/ 与 teardown-out/ 不上传（由该目录自带的 .gitignore 排除）。
+# --- 第三方技能（不计入备份；本机文件原样保留）---
+# 判定依据：含 _skillhub_meta.json（市场/技能中心安装）、来自上游开源仓库或官方分发。
+# 2026-12-25 用户裁定收窄备份口径，以下 28 个第三方技能目录已从索引移出（git rm --cached），
+# 首次清理见提交记录；新增第三方技能请登记在本段，不要再入库。
+# 市场／技能中心安装（10）：
+/baidu-pan-ops/
+/buddy-gas-station/
+/gzh-design/
+/ima-skills/
+/pdfkit-py/
+/quark-drive/
+/smartedu-download/
+/totorosir-workbuddy-checkin/
+/wechat-article-workflow/
+/wps-office-suite__skillhub/
+# 官方分发／上游开源仓库（6）：
+/quarkclouddrive/
+/seewo-easinote-assistant-skill/
+/ppt-master/
+/teachable-figures/
+/forma/
+/handdraw-style-prompter/
+# Remotion 官方技能（12）：
+/remotion-captions/
+/remotion-create/
+/remotion-docs/
+/remotion-elements/
+/remotion-interactivity/
+/remotion-license/
+/remotion-maps/
+/remotion-multimedia/
+/remotion-render/
+/remotion-saas/
+/remotion-studio/
+/remotion-upgrade/
+# Remotion 附属目录（仅软链集合，无 SKILL.md）：
+/remotion-best-practices/
+/remotion-markup/
+# 独立 .git 的嵌套仓库（非自建；不再登记为 submodule，主仓库不引用）：
+/teardown/
+/chinese-poetry/
+/edulab/
+/huashu-art-motion/
+/mukun-md-push-wechat/
+/remotion-official/
+/tongjiang-lab/
+/wang-motion/
+/wechat-publisher/
+/wise-motion/
 
 # --- 凭证与本地配置（严禁入库）---
 *.env
@@ -67,3 +110,4 @@ smartedu-download/smartedu_token.txt
 /~$*
 *.log
 *.tmp
+/generated-images/
