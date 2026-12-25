@@ -5,6 +5,8 @@ description: 审查规则文档、技能（skill）文档、规程类 Markdown �
 
 # 规则与文档一致性审查
 
+> **治理入口**：本技能纳入 8 个自建技能统一治理。规则或脚本改动前后必跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；统一治理细则见 `teaching-ppt-workflow/references/self-maintenance.md`，自我进化机制见 `teaching-ppt-workflow/references/evolution.md`。本技能对其它技能的审查仍保持只读，不改被审文件。
+
 ## 这个技能解决什么问题
 
 规则类文档（skill、SOP、规范）失效，九成不是写错了某条，而是**同一条事实在几个文件里各说一套**。

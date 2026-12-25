@@ -21,8 +21,12 @@
 
 | 类别 | 目录 |
 |---|---|
-| 自建·治理名单（8，`rule_audit.py` 纳管） | `teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`、`ppt-visual-style`、`interactive-courseware`、`xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article` |
+| 自建·治理名单（6，`rule_audit.py` 纳管） | `teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`、`xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article` |
 | 自建·调度（1，未纳 `rule_audit.py` 治理） | `delivery-desk` |
+
+> **已删除技能（2026-12-25 用户裁定）**：`ppt-visual-style`（风格选择）、`interactive-courseware`（交互 HTML 课件）
+> 已删除——本地目录 `/usr/bin/trash` 移入废纸篓（可恢复），同时退出治理名单、路由表、备份与 `rule_audit.py` 名单；
+> 其职能不合并到其他技能。历史提交中仍可 `git checkout` 取回。
 
 > **自建判定标准（沿用 2026-11-13 用户裁定）**：目录内含 `_skillhub_meta.json`（市场／技能中心安装标志）
 > 的一律判为**第三方**，即便 frontmatter 误标 `agent_created: true` 也不算自建。

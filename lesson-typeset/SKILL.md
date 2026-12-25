@@ -14,7 +14,7 @@ agent_created: true
 
 先确认源稿和素材范围，按 §1.0 跑素材预检并报告缺项。**排版前按 §3.10 逐段分辨内容取舍（可排／需删／拿不准须询问），禁止原样全排源稿**。按审定稿排版，源稿文字调整按本次授权处理。排版后用实际 Word 成品核对隐藏残渣、重复标题行、图片张数以及正文与源稿的字符多重集（一致性比对含 §3.10 例外，口径见规范第 5 章，不在此另立）。完成结论依据实际检查结果。
 
-规则改动前后必跑体检：`python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；治理细则、单点定义表与权限边界见 `teaching-ppt-workflow/references/self-maintenance.md`，本技能不另立治理流程。
+规则改动前后必跑体检：`python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；治理细则、单点定义表与权限边界见 `teaching-ppt-workflow/references/self-maintenance.md`；任务收尾三问与候选→晋升→蒸馏流程见 `teaching-ppt-workflow/references/evolution.md`，本技能不另立治理流程。
 
 | 唯一权威 | 路径 |
 |---|---|

@@ -1,6 +1,8 @@
 # 规则自我修复、优化与梳理机制
 
-本文件是**全部自建技能**的**常驻治理细则**：教案包三件套（`teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`）＋ `xhs-lesson-notes`、`ppt-visual-style`、`interactive-courseware`（共 6 个）。**第三方安装技能不在治理范围**（含带 `_skillhub_meta.json` 的 `baidu-pan-ops`、`quark-drive`、`totorosir-workbuddy-checkin`，以及 ppt-master、pdfkit-py、teachable-figures、teardown、ima-skills、wps-office-suite 共 9 个），对其只报不改。目的：让规则在每次修订、每次自检、每新课试跑时自动收敛，而不是越改越乱、越改越长、越改越自我矛盾。
+本文件是**从 WorkBuddy 迁入的 6 个自建技能**的**常驻治理细则**：教案包三件套（`teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`）＋ `xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article`。**其它技能不在本治理范围**（含 WorkBuddy 侧未随迁的第三方技能），对其只报不改。目的：让规则在每次修订、每次自检、每新课试跑时自动收敛，而不是越改越乱、越改越长、越改越自我矛盾。
+
+> **路径约定**：文中 `~/.workbuddy/skills` 指当前环境的用户技能根目录（本技能所在目录的上一级，如 `~/.workbuddy/skills`）；命令执行前替换为实际路径。项目数据目录 `.workbuddy/` 为既有课题的兼容数据位置，不随迁移改名。
 
 `SKILL.md`「规则权威层级」与「更新规程」是裁决与执行入口；本文件是其落地工具箱。两者冲突时以 `SKILL.md` 为准，并当次回写本文件。
 
@@ -15,6 +17,7 @@
 | 每开启一个**新课**或新产物 | 全库读盘一次，与本文件单点定义表对账，产出「规则健康」备注 |
 | 自检／试跑发现新盲区 | 当次回写第 3 级或第 4 级文件并留案例；盲区落在清单／闸门之外时，当次修补判定式 |
 | 发现重复缺陷或漏检 | 记录根因、修复位置与实际核验结果（见 SKILL.md 更新规程） |
+| 每次任务收尾 | 回答「收尾三问」，把新坑／新参数／被推翻的旧规则写入 [evolution.md](evolution.md) 候选池；达门槛才晋升 |
 
 ---
 
@@ -41,10 +44,10 @@
 | 全流程各阶段生成前准入：各阶段必须具备上游定稿凭据与输入映射表，缺一不得启动 | lesson-pack.md 阶段表推进条件 | qa-and-delivery.md、task-modes.md、visual-planning.md |
 | 进度记录仅用于跨阶段接续、批量等待和失败恢复 | SKILL.md「跨阶段与批量任务的进度记录」 | 阶段确认与页面续画规程；人工提示词写具体核对、操作和验收 |
 | 规则修订权限边界：可自主修 bug／须指令才改规矩／一律禁止三类 | SKILL.md「规则修订权限边界」 | 本文件 §8 只读例外；feedback-regression.md |
-| 全技能规则治理入口与体检：一条命令跑 11 项断言，自建判 FAIL、第三方只报不改 | `teaching-ppt-workflow/scripts/rule_audit.py` ＋ 本文件 §4 步骤 0 | 6 个自建技能 SKILL.md 的「规则治理」段（只写入口，不复制断言口径） |
+| 迁入自建技能治理入口与体检：一条命令跑 14 项断言（含防膨胀硬门槛），只扫 8 个迁入自建技能（判 FAIL），其它技能不纳入 | `teaching-ppt-workflow/scripts/rule_audit.py` ＋ 本文件 §4 步骤 0 | 8 个自建技能 SKILL.md 的「规则治理」段（只写入口，不复制断言口径） |
 | 大纲：校对采用教案、学生任务与页码映射，按课堂动作安排出示 | task-modes.md:03 | lesson-pack.md 阶段表、SKILL.md、全局 MEMORY:6 |
 | 课堂PPT封面：课题、作者；多课时必须标第几课时并在大纲写定；用户当前明确指令优先 | task-modes.md 03「教材和文本」 | 大纲提示词、封面用途表、飞书整体稿 |
-| 整套课件版心的数值定义、逐页传递及连续页位置核验 | `lesson-pack.md`「课件统一版心」 | visual-planning.md、ppt-visual-style、人工提示词；参数在原视觉确认点确认，不新增阶段 |
+| 整套课件版心的数值定义、逐页传递及连续页位置核验 | `lesson-pack.md`「课件统一版心」 | visual-planning.md、人工提示词；参数在原视觉确认点确认，不新增阶段 |
 | 拆层还原的布局记录与对象选择；视觉还原、可编辑性分别验收 | canva-layer-repair.md#拆分前记录与还原方式 | SKILL.md分层条款、local-editing.md、拆层与本地整理提示词 |
 | 高清单页的来源、重制与续画；参考编号、首图试做确认、逐张调用和独立文件 | visual-planning.md#发送绘图调用前 | task-modes.md:04、lesson-pack.md阶段表、绘图提示词 |
 | 交付物清单（五类）：教学设计、课件（采用形态）、逐字稿、学习清单、板贴 png；文本三项只交 Markdown 源稿，禁 pdf | lesson-pack.md「交付物清单（五类，产品定义）」 | 全局 MEMORY、teaching-resources.md:17、qa-and-delivery.md |
@@ -119,6 +122,7 @@ git diff --numstat -- teaching-ppt-workflow/
 
 - **每新课读盘**：开启新课时，全库逐文件读盘一次，与第 2 节单点定义表对账，输出「规则健康」备注（矛盾点／清晰度／未验证项）；并确认新课教学设计及后续各阶段在启动前均已产出生成前准入凭据，而不是成稿后才补。
 - **季度级收敛**：检查生效条目是否膨胀、是否有重复口径、是否有死链；按第 3 节防臃肿规则合并。
+- **月度／累计 5 条候选蒸馏**：按 [evolution.md](evolution.md) 的晋升门槛与流程执行一次「候选 → 晋升 → 蒸馏」，更新版本与成熟度并复跑本文件 §4 自检。
 - **镜像单向覆盖**：本机最新版为唯一权威，飞书提示词与云端技能按最新版覆盖，不反向兼容、不为旧版保留双轨。
 
 ---

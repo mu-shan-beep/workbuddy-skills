@@ -34,7 +34,7 @@ agent_created: true
 
 先核对采用课件的版本、页数和页序。按 §0 取材，能抽取时用 `scripts/pptx_text.py` 逐页提取。编写时按采用页序展开。提交前用 `scripts/audit_script.py` 核验适用项目并说明 ERROR／WARN，无法机检时按 §9 标明未验证项及实际人工核查结果。
 
-规则改动前后必跑体检：`python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；治理细则、单点定义表与权限边界见 `teaching-ppt-workflow/references/self-maintenance.md`，本技能不另立治理流程。
+规则改动前后必跑体检：`python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；治理细则、单点定义表与权限边界见 `teaching-ppt-workflow/references/self-maintenance.md`；任务收尾三问与候选→晋升→蒸馏流程见 `teaching-ppt-workflow/references/evolution.md`，本技能不另立治理流程。
 
 ---
 

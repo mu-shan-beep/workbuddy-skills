@@ -5,9 +5,11 @@
 用途：每次规则修订后、每次用户要求「检查规则是否矛盾／是否杂乱」时先跑本脚本，
 再补做人工读盘与新课试跑（脚本 PASS ≠ 优化完成）。
 
-覆盖范围：~/.workbuddy/skills 下全部含 SKILL.md 的技能目录。
-  - 自建技能（agent_created: true，或本机维护的教案包六件套）：缺陷判 FAIL，须当次修；
-  - 第三方安装技能：只报不判 FAIL，不改其内容（不越界）。
+覆盖范围：WorkBuddy 用户技能根（~/.workbuddy/skills）下迁入的 6 个自建技能：
+  teaching-ppt-workflow、lesson-transcript、lesson-typeset、xhs-lesson-notes、
+  rule-review、wangpan-laxin-article。
+  （ppt-visual-style、interactive-courseware 于 2026-12-25 删除，退出治理范围。）
+  这些技能缺陷判 FAIL，须当次修；其余技能不在本脚本治理范围（不扫、不改）。
 
 断言项：
   1. 按需记录进度，自建入口不套用通用状态模板；
@@ -20,6 +22,7 @@
   8. 标题唯一：同一文件内不得出现重复标题；
   9. 技能不重复：两份 SKILL.md 不得内容完全相同；
  10. 臃肿预警：SKILL.md 超过 400 行只提示（WARN，不判失败）。
+ 14. 防膨胀硬门槛：每个技能全部 Markdown 总行数上限、单文件上限；候选池超过 10 条未蒸馏判 FAIL。
 
 退出码：0 自建范围全通过；1 自建范围有 FAIL。
 """
@@ -29,15 +32,15 @@ import os
 import re
 import sys
 
-SKILLS = os.environ.get("RULE_AUDIT_ROOT") or os.path.expanduser("~/.workbuddy/skills")
+SKILLS = os.environ.get("RULE_AUDIT_ROOT") or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if len(sys.argv) > 2 and sys.argv[1] == "--root":
     SKILLS = os.path.abspath(sys.argv[2])
 elif len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
     print("用法: rule_audit.py [--root <技能根目录>]")
-    print("默认根目录：~/.workbuddy/skills；--root 仅用于在临时副本上做反向自测。")
+    print("默认根目录：本脚本所属用户技能根（~/.workbuddy/skills）；--root 可指定临时副本做反向自测。")
     sys.exit(0)
 PIPELINE = ["teaching-ppt-workflow", "lesson-typeset", "lesson-transcript"]
-KNOWN_OWNED = set(PIPELINE) | {"xhs-lesson-notes", "ppt-visual-style", "interactive-courseware"}
+KNOWN_OWNED = set(PIPELINE) | {"xhs-lesson-notes", "rule-review", "wangpan-laxin-article"}
 FORCED_STATE = re.compile(r"LOCK\s*→\s*AUDIT\s*→\s*EXECUTE|全任务执行状态机|六大硬门禁")
 ANCHOR_STRIP = r"[（）()：:，,、｜|／/《》<>「」\[\]【】#*`\s\-—…·]"
 NEG = r"(不另设|严禁|禁止|不得|不附|不写|不复制|非法定|历史工具|仅保留作|不作.*来源|禁止.*替代|已删除|不再)"
@@ -89,9 +92,7 @@ def frontmatter(d):
 
 
 def is_owned(d):
-    # 用户 2026-11-13 裁定：目录内带 _skillhub_meta.json（技能市场安装标志）的技能
-    # 一律判为第三方「只报不改」，即便 frontmatter 误标 agent_created: true 也不算自建。
-    # 受影响：baidu-pan-ops、quark-drive、totorosir-workbuddy-checkin、wps-office-suite__skillhub。
+    # 本机 6 个自建技能的治理名单见 KNOWN_OWNED；带 _skillhub_meta.json 的第三方技能一律不纳入。
     if os.path.isfile(os.path.join(SKILLS, d, "_skillhub_meta.json")):
         return False
     if d in KNOWN_OWNED:
@@ -100,8 +101,11 @@ def is_owned(d):
                      read(os.path.join(SKILLS, d, "SKILL.md"))) is not None
 
 
-OWNED = [d for d in DIRS if is_owned(d)]
-THIRD = [d for d in DIRS if d not in OWNED]
+ALL_DIRS = DIRS
+OWNED = [d for d in ALL_DIRS if is_owned(d)]
+# 只对本次治理的自建技能做全量扫描，避免把技能根下其它技能算进来
+DIRS = OWNED
+THIRD = []
 
 
 def md_files(dirs):
@@ -382,6 +386,47 @@ from workflow_contracts import violations as workflow_violations
 workflow_issues = workflow_violations(SKILLS)
 add("FAIL" if workflow_issues else "PASS", "⑬ 工作流跨文件契约",
     "\n      ".join(workflow_issues) if workflow_issues else "基线计数、Markdown范围、停用入口、封面与大纲边界一致")
+
+# ---------- 14. 防膨胀硬门槛（2026-12-25 补） ----------
+CAPS = {
+    "teaching-ppt-workflow": 3200,
+    "lesson-transcript": 2400,
+    "lesson-typeset": 1000,
+    "xhs-lesson-notes": 3600,
+    "rule-review": 700,
+    "wangpan-laxin-article": 1000,
+}
+SINGLE_MD_CAP = 1300
+CANDIDATE_CAP = 10
+bloat = []
+growth_notes = []
+for d in OWNED:
+    base = os.path.join(SKILLS, d)
+    total = 0
+    for root, _, files in os.walk(base):
+        for f in files:
+            if not f.endswith(".md"):
+                continue
+            fp = os.path.join(root, f)
+            n = len(read(fp).split("\n"))
+            total += n
+            if n > SINGLE_MD_CAP:
+                bloat.append("%s：%s 共 %d 行（>%d，须拆分或移入归档）" % (d, os.path.relpath(fp, SKILLS), n, SINGLE_MD_CAP))
+    cap = CAPS.get(d)
+    if cap and total > cap:
+        bloat.append("%s：全部 Markdown 共 %d 行（>%d，先蒸馏/合并/归档）" % (d, total, cap))
+    growth_notes.append("%s %d/%s" % (d, total, cap or "-"))
+ledger = os.path.join(SKILLS, "teaching-ppt-workflow", "references", "evolution-ledger.md")
+cand = 0
+if os.path.isfile(ledger):
+    for line in read(ledger).split("\n"):
+        if re.match(r"^-\s*L-\d{8}-\d+", line) and "状态：候选" in line:
+            cand += 1
+    if cand > CANDIDATE_CAP:
+        bloat.append("候选池 %d 条（>%d），必须先蒸馏再继续记候选" % (cand, CANDIDATE_CAP))
+add("FAIL" if bloat else "PASS", "⑭ 防膨胀硬门槛（容量 + 候选池）",
+    ("当前：%s；候选池 %d/%d" % ("；".join(growth_notes), cand, CANDIDATE_CAP)) if not bloat
+    else "\n      ".join(bloat) + "\n      当前：" + "；".join(growth_notes))
 
 # ---------- 输出 ----------
 print("=" * 70)

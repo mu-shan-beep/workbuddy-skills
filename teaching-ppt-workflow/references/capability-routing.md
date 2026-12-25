@@ -51,11 +51,9 @@ Do not copy an executor's commands, schemas or troubleshooting guide into this w
 
 | 用户需要 | 执行入口 | 共用依据 |
 |---|---|---|
-| 课件风格、美化或按内容选择版式 | 自有 `ppt-visual-style` 风格库；已有课件用其实际编辑工具 | 以批准单页与风格锁为准；PowerPoint 的 `ppt_get_visual_style` 读取同一风格目录。单做风格时限于指定页面或选择任务 |
 | 课堂逐字稿、逐页审核 | 可用时使用 `lesson-transcript`，以现有逐字稿提示词承接全文要求 | 以实际课件定位每页、素材和操作，按教材核对知识。整套教案包额外核对已确认教案的教学约束；有冲突先标明页码和活动，不补造课件内容。沿用同一份逐字稿和检查记录 |
 | 已确认源稿排成 Word | 用户指定自有版式时使用 `lesson-typeset`；普通 Word 编辑用对应文档工具 | 排版从最终源稿开始，保持原有正文与页码。教案包默认 Markdown，明确委托 Word 时进入排版 |
 | 小红书文字笔记 | `xhs-lesson-notes` | 用真实课题和资源清单写文案；封面及真实原页拼图按教案包宣传规则制作 |
-| 交互式网页课件 | `interactive-courseware` | 以交互任务和可运行网页为主产物。按知识机制选 `teachable-figures`，复杂形体还原用 `img2threejs`，精细机械剖视用 `anatomy`。用户明确要求配套时才与 PPT 教案包衔接 |
 
 各入口只处理本轮产物。复用已确认的课时、大纲、文件和实测记录；同一产物的具体写作、编辑或审核只走一条主流程。
 

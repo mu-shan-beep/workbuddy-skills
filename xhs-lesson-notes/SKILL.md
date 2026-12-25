@@ -9,7 +9,7 @@ agent_created: true
 > 本文件是**执行手册**：一条规则只在这里定义一次，别处只给操作指令与出处。规则的完整登记（编号／级别／唯一位置／依据强度）见 [规则总账](references/rule-index.md)；历次改了什么见 [规则变更记录](references/rule-changelog.md)。**新增或修改规则前先查总账**，避免同一件事在两处各写一套。
 > 规则审查与修订按[规则自检清单](references/rule-selfcheck.md)和[事实台账](references/fact-ledger.md)逐事实取证，核对方法用同机 `rule-review`。出稿继续使用本技能的出稿清单。
 
-> **治理入口（两套并行，不互相替代）**：① 本技能自有总账——改规则前先查 [规则总账](references/rule-index.md)，改后跑 [规则自检清单](references/rule-selfcheck.md)＋事实台账核对投影；② 跨技能通用体检——改动涉及**交付物、格式、命名、页数、技术参数**等本技能与教案包技能共用的口径时，另跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修），细则见 `teaching-ppt-workflow/references/self-maintenance.md`。**两套都要过，缺一即视为未完成自检。**
+> **治理入口（两套并行，不互相替代）**：① 本技能自有总账——改规则前先查 [规则总账](references/rule-index.md)，改后跑 [规则自检清单](references/rule-selfcheck.md)＋事实台账核对投影；② 跨技能通用体检——改动涉及**交付物、格式、命名、页数、技术参数**等本技能与教案包技能共用的口径时，另跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修），细则见 `teaching-ppt-workflow/references/self-maintenance.md`；任务收尾三问与候选→晋升→蒸馏流程见 `teaching-ppt-workflow/references/evolution.md`。**两套都要过，缺一即视为未完成自检。**
 
 ## 一、规则分级与五条铁律
 
