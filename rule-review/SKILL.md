@@ -1,11 +1,12 @@
 ---
 name: rule-review
 description: 审查规则文档、技能（skill）文档、规程类 Markdown 的一致性，找出自相矛盾的规则、教错写法的示例、被写成结论的假设。适用于用户说"审查／检查／读码／看一下这个 skill 有没有问题／为什么没查出来"，以及每次修改规则前后的自检。强制只读产出报告，不擅自改动被审文件。
+agent_created: true
 ---
 
 # 规则与文档一致性审查
 
-> **治理入口**：本技能纳入 8 个自建技能统一治理。规则或脚本改动前后必跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；统一治理细则见 `teaching-ppt-workflow/references/self-maintenance.md`，自我进化机制见 `teaching-ppt-workflow/references/evolution.md`。本技能对其它技能的审查仍保持只读，不改被审文件。
+> **治理入口**：本技能纳入 WorkBuddy **6 个治理技能**统一治理。规则或脚本改动前后必跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；统一治理细则见 `teaching-ppt-workflow/references/self-maintenance.md`，自我进化机制见 `teaching-ppt-workflow/references/evolution.md`。本技能对其它技能的审查仍保持只读，不改被审文件。
 
 ## 这个技能解决什么问题
 
@@ -43,8 +44,7 @@ description: 审查规则文档、技能（skill）文档、规程类 Markdown �
 本技能是**核对方法**，不替代被审技能自己的治理入口：
 
 - 被审技能若自带总账／自检清单（如 `xhs-lesson-notes` 的 `rule-index.md`＋`rule-selfcheck.md`），以它为第一权威，本技能负责按事实跨文件并排取证；
-- 被审技能若走通用体检（`teaching-ppt-workflow/scripts/rule_audit.py`），报告里须注明该体检的**实际覆盖范围与未覆盖项**，机器项按实际结果报告，不用「已跑过」代替结论；
-- **本技能自身不跑 `rule_audit.py`**——它是审查方，不是被检方。
+- 本技能审查其它技能时，报告里须注明 `rule_audit.py` 的实际覆盖范围与未覆盖项，不能用「已跑过」代替结论；**本技能自身改动规则或脚本时仍须按上条跑 `rule_audit.py`**（它是治理名单一员），只是不替被审技能代跑。
 
 ---
 

@@ -92,13 +92,9 @@ def frontmatter(d):
 
 
 def is_owned(d):
-    # 本机 6 个自建技能的治理名单见 KNOWN_OWNED；带 _skillhub_meta.json 的第三方技能一律不纳入。
-    if os.path.isfile(os.path.join(SKILLS, d, "_skillhub_meta.json")):
-        return False
-    if d in KNOWN_OWNED:
-        return True
-    return re.search(r"(?m)^agent_created:\s*true\s*$",
-                     read(os.path.join(SKILLS, d, "SKILL.md"))) is not None
+    # 治理范围固定为 KNOWN_OWNED 中 6 个自建技能；不按 frontmatter 自动扩围，
+    # 避免其它技能根残留的已删目录（ppt-visual-style、interactive-courseware）或未纳管标签被算进来。
+    return d in KNOWN_OWNED
 
 
 ALL_DIRS = DIRS

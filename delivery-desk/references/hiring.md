@@ -40,7 +40,7 @@
 
 ## 四、造：最小可用版，先跑通一个真实样本
 
-1. 用 `skill-creator-for-work` 建目录（`SKILL.md` + `references/` + `scripts/`），frontmatter 只写 name/description，主文件 <500 行。
+1. 用 `skill-creator-for-work` 建目录（`SKILL.md` + `references/` + `scripts/`），frontmatter 只写 name/description，主文件 ≤400 行（超限先外移到 `references/`；与 `teaching-ppt-workflow/references/evolution.md` §6 防膨胀硬门槛一致）。
 2. 只做**一个**能跑通的最小能力，不做全家桶。
 3. 拿一个真实样本当场验证：产物要过通用基线、硬指标要手算过。
 4. 把"怎么用"写进 SKILL.md 的第一屏（不要让人翻到第三节才知道怎么调用）。
@@ -67,8 +67,4 @@
 
 ## 八、岗位说明书实例
 
-通用流程不放实例——实例一定属于某个业务。现装域的实例位置：
-
-- `domains/<业务>/hiring-example.md`（现装的那份是作者环境实录样例，**看结构不看业务与技能名**）
-
-**读实例只看结构（四块 + 契约 + 锚点），不看业务内容。**
+通用流程不放实例——实例一定属于某个业务。当前本机**未安装业务域重资产子目录**，不提供 `hiring-example.md`；如后续某域在 `domains/<业务>/` 内提供该文件，读实例只看结构（四块 + 契约 + 锚点），不看业务内容。没有实例时直接按本文件四块纪律与 `order.md` 通用模板执行。

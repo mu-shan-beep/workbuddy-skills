@@ -1,6 +1,6 @@
 # 规则自我修复、优化与梳理机制
 
-本文件是**从 WorkBuddy 迁入的 6 个自建技能**的**常驻治理细则**：教案包三件套（`teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`）＋ `xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article`。**其它技能不在本治理范围**（含 WorkBuddy 侧未随迁的第三方技能），对其只报不改。目的：让规则在每次修订、每次自检、每新课试跑时自动收敛，而不是越改越乱、越改越长、越改越自我矛盾。
+本文件是 **6 个治理技能**（WorkBuddy 主源、豆包副本同步）的**常驻治理细则**：教案包三件套（`teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`）＋ `xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article`。**`skill-navigator`、`delivery-desk` 属编排层**，不纳本文件与 `rule_audit.py`，按 [evolution.md](evolution.md) 的轻量进化层执行（任务收尾三问、候选池、各自 `CHANGELOG.md`）；WorkBuddy 侧第三方技能不在自建范围，对其只报不改。目的：让规则在每次修订、每次自检、每新课试跑时自动收敛，而不是越改越乱、越改越长、越改越自我矛盾。
 
 > **路径约定**：文中 `~/.workbuddy/skills` 指当前环境的用户技能根目录（本技能所在目录的上一级，如 `~/.workbuddy/skills`）；命令执行前替换为实际路径。项目数据目录 `.workbuddy/` 为既有课题的兼容数据位置，不随迁移改名。
 
@@ -44,7 +44,7 @@
 | 全流程各阶段生成前准入：各阶段必须具备上游定稿凭据与输入映射表，缺一不得启动 | lesson-pack.md 阶段表推进条件 | qa-and-delivery.md、task-modes.md、visual-planning.md |
 | 进度记录仅用于跨阶段接续、批量等待和失败恢复 | SKILL.md「跨阶段与批量任务的进度记录」 | 阶段确认与页面续画规程；人工提示词写具体核对、操作和验收 |
 | 规则修订权限边界：可自主修 bug／须指令才改规矩／一律禁止三类 | SKILL.md「规则修订权限边界」 | 本文件 §8 只读例外；feedback-regression.md |
-| 迁入自建技能治理入口与体检：一条命令跑 14 项断言（含防膨胀硬门槛），只扫 8 个迁入自建技能（判 FAIL），其它技能不纳入 | `teaching-ppt-workflow/scripts/rule_audit.py` ＋ 本文件 §4 步骤 0 | 8 个自建技能 SKILL.md 的「规则治理」段（只写入口，不复制断言口径） |
+| 迁入自建技能治理入口与体检：一条命令跑 14 项断言（含防膨胀硬门槛），只扫 6 个治理技能（判 FAIL），其它技能不纳入 | `teaching-ppt-workflow/scripts/rule_audit.py` ＋ 本文件 §4 步骤 0 | 6 个治理技能 SKILL.md 的「规则治理」段（只写入口，不复制断言口径） |
 | 大纲：校对采用教案、学生任务与页码映射，按课堂动作安排出示 | task-modes.md:03 | lesson-pack.md 阶段表、SKILL.md、全局 MEMORY:6 |
 | 课堂PPT封面：课题、作者；多课时必须标第几课时并在大纲写定；用户当前明确指令优先 | task-modes.md 03「教材和文本」 | 大纲提示词、封面用途表、飞书整体稿 |
 | 整套课件版心的数值定义、逐页传递及连续页位置核验 | `lesson-pack.md`「课件统一版心」 | visual-planning.md、人工提示词；参数在原视觉确认点确认，不新增阶段 |
@@ -53,7 +53,7 @@
 | 交付物清单（五类）：教学设计、课件（采用形态）、逐字稿、学习清单、板贴 png；文本三项只交 Markdown 源稿，禁 pdf | lesson-pack.md「交付物清单（五类，产品定义）」 | 全局 MEMORY、teaching-resources.md:17、qa-and-delivery.md |
 | 交付包整理与网盘落位：五类齐全核对、`交付文件/` 落位、跨类别旧稿清理、网盘目录结构与上传双向核验；缺项不阻断但须列明请用户补充 | `lesson-typeset/SKILL.md` §3.5（唯一定义） | 全局 MEMORY、lesson-pack.md（只引清单不写落位）、qa-and-delivery.md、xhs-lesson-notes/fulfillment.md（只读核验链接） |
 | 四技能功能隔离（2026-11-24 用户裁定，每个技能只一个主功能）：制作并交 md 源稿＝teaching-ppt-workflow；逐字稿撰写／自检／修复＝lesson-transcript；排版＋交付包整理＋网盘落位＝lesson-typeset；小红书运营与文案输出＝xhs-lesson-notes | 本节本行（唯一定义） | 四个技能的 SKILL.md 与各自 references、全局 MEMORY 路由表（只引用，不把别技能的功能写回本技能） |
-| 网盘建目／上传归交付包整理；建分享／回填底稿的履约执行归文案环节（须另行授权） | 建目上传见 `lesson-typeset/SKILL.md` §3.5；分享与回填见 `xhs-lesson-notes/references/fulfillment.md` | teaching 技能不碰网盘 |
+| 网盘建目／上传归交付包整理；建分享归文案环节（2026-12-07 用户指令：无需授权、可直接建立并核验）；回填底稿须单独授权 | 建目上传见 `lesson-typeset/SKILL.md` §3.5；建分享与回填见 `xhs-lesson-notes/references/fulfillment.md` | teaching 技能不碰网盘 |
 | 取证清单取代日常评分；下游大纲不是教案取证对象 | lesson-pack.md:47-60、闸门三 | —— |
 | 权威维度裁决（遇不一致改下游不改上游） | lesson-pack.md「权威维度裁决」小节 | qa-and-delivery.md:43、source-of-truth.md:62、workflow.md:70 |
 | 失效产物登记与处置（未生效／待重校） | lesson-pack.md「失效产物登记与处置」小节 | SKILL.md:90 |

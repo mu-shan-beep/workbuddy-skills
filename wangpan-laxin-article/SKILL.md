@@ -8,9 +8,9 @@ agent_created: true
 
 将一篇对标公众号文章，端到端生产为可发布的公众号拉新文案并推送到指定公众号草稿箱。本 skill 负责**流程编排、命令模板、校验门禁与错误回退**，排版、推送、夸克操作分别调用已有能力完成，不重复造零件。
 
-> **治理入口**：本技能纳入 8 个自建技能统一治理。规则或脚本改动前后必跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；治理细则见 `teaching-ppt-workflow/references/self-maintenance.md`，自我进化机制见 `teaching-ppt-workflow/references/evolution.md`，候选与版本登记在 `teaching-ppt-workflow/references/evolution-ledger.md`。
+> **治理入口**：本技能纳入 6 个治理技能统一治理。规则或脚本改动前后必跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修）；治理细则见 `teaching-ppt-workflow/references/self-maintenance.md`，自我进化机制见 `teaching-ppt-workflow/references/evolution.md`，候选与版本登记在 `teaching-ppt-workflow/references/evolution-ledger.md`。
 >
-> **环境说明**：本技能从 WorkBuddy 迁入豆包用户技能目录，项目数据目录仍沿用 `.workbuddy/`（既有工作区数据，不改名）。`gzh-design`、`wechat-publisher`、`quark-drive` 是 WorkBuddy 侧的第三方技能，未随本次自建技能复制；执行前先确认它们在本机是否可用，不可用时如实告知用户并只做本技能自带脚本能覆盖的环节。`tencent-docs` 使用当前环境可用能力。
+> **环境说明**：本技能在 WorkBuddy 主源与豆包副本共用这套规则；项目数据目录沿用 `.workbuddy/`（既有工作区数据，不改名）。`gzh-design`、`wechat-publisher`、`quark-drive` 属 WorkBuddy 侧第三方技能，执行前确认其在当前环境可用即可；不可用时如实告知用户，并只做本技能自带脚本能覆盖的环节。`tencent-docs` 使用当前环境可用能力。
 
 ## 何时使用
 

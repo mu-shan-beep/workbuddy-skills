@@ -1,5 +1,34 @@
 # 版本记录
 
+## v29（2026-12-26）
+
+**接入轻量自我进化，清理删库后残留与口径冲突。**
+
+- 自我进化：按 `teaching-ppt-workflow/references/evolution.md` 编排层执行任务收尾三问、总账候选池与晋升门槛；本目录维护版本记录，不纳 `rule_audit.py` 治理名单（SKILL §13）。
+- 死引用清理：`references/hiring.md`、`references/order.md` 不再指向已删除的 `domains/<业务>/hiring-example.md`、`order-example.md`；`references/checkup.md` 的「现装域不止一个行业」改为当前实装业务域仅教学域。
+- 验收岗口径对齐：SKILL §8 明确域配置指定优先；未指定时按能力现查，仍无独立验收岗走「单 Agent 兜底」；`domains/3d.md` 同步。
+- 新建技能硬门槛统一：`references/hiring.md` 主文件上限 `<500 行` 改为 `≤400 行`，与统一进化机制 §6 对齐。
+- 文件职责与新增域说明按现装配置更新：现装为 `teaching.md`、`3d.md`，业务域重资产子目录当前未装；域配置分节按实际现装结构调整。
+- frontmatter 补 `agent_created: true`，与 WorkBuddy 自建技能口径一致。
+
+## v28（2026-12-25）
+
+**收窄触发范围、对齐现行教学技能、统一技能检索入口。**
+
+- 描述与 §10 收窄为「按需启用」：已有专用技能直接负责的单一环节（教案包/逐字稿/排版交付包/小红书文案/网盘文章）直接走专用技能，不重复调度；`teaching-ppt-workflow` 仍是整套教案包入口。
+- 教学域重写：对齐 `teaching-ppt-workflow` 五类交付（教学设计 / PPT 课件 / 逐字稿 / 学习清单 / 板贴 png），补专用技能路由表，改为固定教材版本口径；删除过期的 3D 交互课件旧业务子目录 `domains/teaching/`。
+- 统一查重入口：`sourcing.mjs` 的 ① 级技能扫描改为委派 `skill-navigator/scripts/skill_find.py`，不再维护第二套技能根扫描与别名；`checkup.md`、`order.md`、`config.example.json` 同步清理 `skillsRoots` 与旧调用口径。
+- 补「单 Agent 兜底」：无独立岗位/子代理时，独立验收降级为另起一轮只读 `换视角复核`，结论不得写成「独立验收」。
+- 清理死引用：`3d.md`、`checkup.md` 不再指向不存在的 `interactive-3d-lesson/references/sourcing.md`，改为自身验收线与 `domains/3d.md`。
+
+## v27（2026-12-25）
+
+**统一技能检索：不再维护 `inventory.mjs`。**
+
+- 第 3 步“现查”改调 `skill-navigator/scripts/skill_find.py`，该脚本同步到 WorkBuddy，统一扫描豆包 `.user_skills` / `.skills` 与 WorkBuddy `~/.workbuddy/skills`，支持 `--root` 追加技能根。
+- 删除重复的 `scripts/inventory.mjs`；`sourcing.mjs` 的 ① 级技能扫描与统一检索器同源。
+- `checkup.md`、`teaching.md`、`roster.md`、`config.example.json` 的旧脚本引用同步替换。
+
 ## v26（2026-11-27）
 
 **与任何技能、任何资产解绑：调度官只认"本机现查的已装技能"。**

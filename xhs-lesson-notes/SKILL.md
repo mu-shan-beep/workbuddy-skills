@@ -9,7 +9,7 @@ agent_created: true
 > 本文件是**执行手册**：一条规则只在这里定义一次，别处只给操作指令与出处。规则的完整登记（编号／级别／唯一位置／依据强度）见 [规则总账](references/rule-index.md)；历次改了什么见 [规则变更记录](references/rule-changelog.md)。**新增或修改规则前先查总账**，避免同一件事在两处各写一套。
 > 规则审查与修订按[规则自检清单](references/rule-selfcheck.md)和[事实台账](references/fact-ledger.md)逐事实取证，核对方法用同机 `rule-review`。出稿继续使用本技能的出稿清单。
 
-> **治理入口（两套并行，不互相替代）**：① 本技能自有总账——改规则前先查 [规则总账](references/rule-index.md)，改后跑 [规则自检清单](references/rule-selfcheck.md)＋事实台账核对投影；② 跨技能通用体检——改动涉及**交付物、格式、命名、页数、技术参数**等本技能与教案包技能共用的口径时，另跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修），细则见 `teaching-ppt-workflow/references/self-maintenance.md`；任务收尾三问与候选→晋升→蒸馏流程见 `teaching-ppt-workflow/references/evolution.md`。**两套都要过，缺一即视为未完成自检。**
+> **治理入口（两套并行，不互相替代）**：① 本技能自有总账——改规则前先查 [规则总账](references/rule-index.md)，改后跑 [规则自检清单](references/rule-selfcheck.md)＋事实台账核对投影；② 跨技能通用体检——改动本技能的规则、脚本或与教案包技能共用的交付物／格式／命名／页数／技术参数口径前后，均必跑 `python3 ~/.workbuddy/skills/teaching-ppt-workflow/scripts/rule_audit.py`（FAIL 先修），细则见 `teaching-ppt-workflow/references/self-maintenance.md`；任务收尾三问与候选→晋升→蒸馏流程见 `teaching-ppt-workflow/references/evolution.md`。**两套都要过，缺一即视为未完成自检。**
 
 ## 一、规则分级与五条铁律
 
@@ -143,8 +143,6 @@ agent_created: true
 **标题句式自由**：不提供固定句式清单，不套模板。选内容抓手时，把本课教学设计里的真实门道（做法／工具／动线／取舍）直接写进标题，**不写平铺陈述句**；句式按本课教学点自然组织，写得出真实冲突就写，写不出就退回平实直陈。张力点必须由本课教案推导（按 1.3），不编造。
 
 > `references/examples.md` 里的标题是真实定稿，只作语气与结构参考；换课文时按本节三条重写，不照抄字面。
-
-**标题句式自由**：不提供固定句式清单，不套模板。选内容抓手时，把本课教学设计里的真实门道（做法／工具／动线／取舍）直接写进标题，**不写平铺陈述句**；句式按本课教学点自然组织，写得出真实冲突就写，写不出就退回平实直陈。张力点必须由本课教案推导（按 1.3），不编造。
 
 ### 3.2 拆解对标帖（用户提供时）
 
@@ -393,7 +391,7 @@ agent_created: true
 
 **融合第一原则**：只要是一个优秀点就收录进手法池，标注来源与适用条件，**不得因它与其他优秀样本冲突、或样本量不足就否决**。冲突按方向分配，无数据进备选层，只有平台合规风险一票否决。
 
-**固化时的硬要求**：新规则先写进 [规则总账](references/rule-index.md) 并入 1.1 的 A/B/C 分级，再在正文找它唯一的家；正文已有同类规则就**改写那一条**，不另起一段。同一件事在手册里出现两次完整表述即为规则缺陷，与篇幅无关。
+**固化时的硬要求**：新规则先写进 [规则总账](references/rule-index.md) 并入 1.1 的 A/B/C 分级，再在正文找它唯一的家；正文已有同类规则就**改写那一条**，不另起一段。同一件事在手册里出现两次完整表述即为规则缺陷，与篇幅无关。固化后按 `teaching-ppt-workflow/references/evolution.md` §4 登记编号与指针到 `evolution-ledger.md`。
 
 **通用性验收（改规则后必做）**：拿 4 篇类型不同的课文各跑一遍，能跑通才算规则——① 短篇名（≤4 字，如《陀螺》）② 中篇名（5—6 字，如《蟋蟀的住宅》）③ 长篇名或含标点（如《为中华之崛起而读书》）④ 合集（如《古诗三首》）。任一篇跑不通，说明规则绑定了特定课文，回去改规则而不是改例子。
 

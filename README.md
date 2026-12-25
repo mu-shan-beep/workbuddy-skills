@@ -22,7 +22,8 @@
 | 类别 | 目录 |
 |---|---|
 | 自建·治理名单（6，`rule_audit.py` 纳管） | `teaching-ppt-workflow`、`lesson-transcript`、`lesson-typeset`、`xhs-lesson-notes`、`rule-review`、`wangpan-laxin-article` |
-| 自建·调度（1，未纳 `rule_audit.py` 治理） | `delivery-desk` |
+| 自建·检索（1，接入轻量自我进化，不纳 `rule_audit.py`） | `skill-navigator`（`CHANGELOG.md` + 统一 `evolution.md` 候选池） |
+| 自建·调度（1，接入轻量自我进化，不纳 `rule_audit.py`） | `delivery-desk`（`CHANGELOG.md` + 统一 `evolution.md` 候选池） |
 
 > **已删除技能（2026-12-25 用户裁定）**：`ppt-visual-style`（风格选择）、`interactive-courseware`（交互 HTML 课件）
 > 已删除——本地目录 `/usr/bin/trash` 移入废纸篓（可恢复），同时退出治理名单、路由表、备份与 `rule_audit.py` 名单；
@@ -95,4 +96,4 @@ git clone git@github.com:mu-shan-beep/workbuddy-skills.git ~/.workbuddy/skills
 
 ---
 
-_最后整理：2026-12-25（口径收窄为自建技能）_
+_最后整理：2026-12-26（8 个自建技能均已接入统一自我进化机制：治理层 6 个＋编排轻量层 2 个）_

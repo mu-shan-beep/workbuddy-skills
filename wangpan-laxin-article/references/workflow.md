@@ -2,7 +2,7 @@
 
 本文件是网盘拉新文章生产的详细操作指南，含每步命令模板、校验点与踩坑经验。命令中的路径按本机实际环境，执行前确认存在。
 
-> **迁移与依赖说明**：本技能已复制到豆包用户技能目录（`~/.workbuddy/skills/wangpan-laxin-article/`）；下表 `gzh-design`、`wechat-publisher`、`quark-drive` 是 WorkBuddy 侧第三方技能，未随迁。执行前先核对路径/能力是否可用；缺失时如实告知用户，只做本技能自带脚本能覆盖的步骤。项目工作区 `.workbuddy/`（数据、脚本、台账、记忆）沿用原名。
+> **依赖说明**：本技能在 WorkBuddy 主源与豆包副本共用同一规则；下表 `gzh-design`、`wechat-publisher`、`quark-drive` 属 WorkBuddy 侧第三方技能，执行前先核对当前环境能否调用即可；缺失时如实告知用户，只做本技能自带脚本能覆盖的步骤。项目工作区 `.workbuddy/`（数据、脚本、台账、记忆）沿用原名。
 
 ## 前置准备
 

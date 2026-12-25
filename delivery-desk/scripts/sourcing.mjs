@@ -8,7 +8,7 @@
  *   node scripts/sourcing.mjs --list          # 只列扫描概况
  *
  * 扫描对象（与任何机器、任何技能名、任何资产库名解绑）：
- *   [技能]  本机已安装技能 —— 技能根自动定位（与 inventory.mjs 同源），零配置即用
+ *   [技能]  本机已安装技能 —— 技能根自动定位（与 skill-navigator 统一检索器同源，含豆包与 WorkBuddy），零配置即用
  *   [资产]  可选资产根 —— env DELIVERY_DESK_ASSETS / config.json assetsRoot / --base
  *           目录树下所有 SKILL.md / README.md / catalog.json 都算可检索能力描述
  *
@@ -18,6 +18,7 @@
  */
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join, dirname, basename, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -80,7 +81,8 @@ if (!listOnly && grep.length === 0) {
 }
 
 // —— 定位 ——
-// 技能根与 inventory.mjs 同源：本技能所在根 + 其上级内置 skills 目录
+// 技能检索唯一入口是 skill-navigator/scripts/skill_find.py；本脚本不再重复实现技能根扫描。
+// 资产根由 --base / env / config 指定，仅由本脚本扫描。
 const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 const SKILL_DIR = dirname(SCRIPTS_DIR);
 
@@ -97,15 +99,13 @@ function expandPath(p) {
   return p;
 }
 
-function skillRoots() {
-  const roots = [
-    resolve(SKILL_DIR, '..'),                          // 本技能所在根（.user_skills / skills 等）
-    resolve(SKILL_DIR, '..', '..', '.skills'),         // 客户端内置 skills
+function findNavigator() {
+  const home = homedir();
+  const candidates = [
+    resolve(SKILL_DIR, '..', 'skill-navigator', 'scripts', 'skill_find.py'),
+    join(home, '.workbuddy', 'skills', 'skill-navigator', 'scripts', 'skill_find.py'),
   ];
-  const extra = cfg.skillsRoots;
-  if (Array.isArray(extra)) roots.push(...extra.map(expandPath));
-  else if (typeof extra === 'string') roots.push(expandPath(extra));
-  return roots;
+  return candidates.find((p) => existsSync(p)) || '';
 }
 
 function assetRoots() {
@@ -182,28 +182,23 @@ function walk(dir, out, depth = 0) {
   }
 }
 
-// —— [技能] 本机已安装技能（零配置，总扫） ——
+// —— [技能] 本机已安装技能：统一委派 skill-navigator/scripts/skill_find.py ——
 function scanSkills() {
-  const rows = [];
-  const seen = new Set();
-  for (const root of skillRoots()) {
-    if (!existsSync(root)) continue;
-    let dirs;
-    try {
-      dirs = readdirSync(root, { withFileTypes: true });
-    } catch { continue; }
-    for (const d of dirs) {
-      if (!d.isDirectory()) continue;
-      const f = join(root, d.name, 'SKILL.md');
-      if (!existsSync(f)) continue;
-      const meta = extractMeta(readHead(f), d.name);
-      const key = meta.name;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      rows.push({ lib: '技能', ...meta, file: f });
-    }
+  const nav = findNavigator();
+  if (!nav) {
+    console.error('⚠ 找不到 skill-navigator/scripts/skill_find.py，① 级技能检索未执行。');
+    return [];
   }
-  return rows;
+  const q = grep.join(' ');
+  if (!q) return [];
+  try {
+    const out = execFileSync('python3', [nav, q, '--json', '--limit', '80'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const arr = JSON.parse(out || '[]');
+    return arr.map((s) => ({ lib: '技能', name: s.name, desc: s.description || '', file: s.path }));
+  } catch (e) {
+    console.error(`⚠ skill-navigator 检索失败：${e.message}`);
+    return [];
+  }
 }
 
 // —— [资产] 可选资产根（env / config / --base） ——
@@ -253,10 +248,10 @@ const skillRows = scanSkills();
 const assetRows = scanAssets();
 const rows = [...skillRows, ...assetRows];
 
-console.log(`技能根: ${skillRoots().join('  |  ')}`);
+console.log(`技能检索: ${findNavigator() || '未找到 skill-navigator'}（统一委派）`);
 if (assetRoots().length) console.log(`资产根: ${assetRoots().join('  |  ')}`);
 else console.log('资产根: 未配置（只查已装技能；如需查本地资产库，设 DELIVERY_DESK_ASSETS、config.json 或 --base）');
-console.log(`[技能] ${skillRows.length} 个 / [资产] ${assetRows.length} 条 / 可检索能力描述 ${rows.length} 条`);
+console.log(`[技能] ${listOnly ? '由 skill-navigator 统一扫描（用 skill_find.py 查询）' : skillRows.length + ' 个'} / [资产] ${assetRows.length} 条${listOnly ? '' : ' / 可检索能力描述 ' + rows.length + ' 条'}`);
 console.log('⚠ 本脚本只覆盖 ① 与 ③。② 自有站、④ 公共生态（GitHub）必须另查——缺一行，整次查重视为没做。');
 
 if (listOnly) {
